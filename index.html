@@ -551,7 +551,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   });
   kbw.addEventListener("input", buildKeys);
   tin.addEventListener("input", () => { try { markKeys([...new Set(parse(tin.value))]); } catch (e) {} });
-  document.getElementById("tclear").addEventListener("click", () => { tin.value = ""; calc(false); tin.focus(); });
+  document.getElementById("tclear").addEventListener("click", () => { tin.value = ""; calc(false); });
   buildKeys();
   calc();
 
