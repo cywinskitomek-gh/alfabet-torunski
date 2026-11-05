@@ -94,6 +94,8 @@ p{max-width:42rem;margin:0 0 14px}
 .res td,.res th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
 .res th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
 .err{color:#e8806e}
+.notation{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:12px 16px;margin:4px 0 22px;font-size:.95rem;max-width:42rem}
+.notation p{margin:0 0 6px}.notation p:last-child{margin:0}
 details{margin-top:30px}
 summary{cursor:pointer;font-weight:500}
 .tbl{overflow-x:auto;margin-top:14px}
@@ -169,6 +171,10 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
 <section id="napiecie">
   <h2>Jak liczone jest napięcie</h2>
+  <div class="notation" role="note">
+    <p><b>Zapis wysokości dźwięków na tej stronie.</b> Numeracja jak w MIDI, OpenMusic i programach Steinberga: <b>C3 = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to C3–B3; fortepian: A-1–C7, MIDI 21–108). W części programów i literatury to samo C nazywa się C4.</p>
+    <p>Nazwy dźwięków anglosaskie: <b>B</b> to polskie h, <b>Bb</b> to polskie b; krzyżyk to #, bemol to b (C# = cis, Eb = es, Ab = as).</p>
+  </div>
   <p>Model zakłada, że używamy wyłącznie dźwięków stroju równomiernie temperowanego, a każde współbrzmienie, bez względu na liczbę dźwięków, otrzymuje jedną liczbę.</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">1. Szkielet z oktaw i duodecym</h3>
   <p>Od punktu wyjścia dokładamy oktawę (12 półtonów) i duodecymę, czyli oktawę z kwintą (19 półtonów), a potem to samo od każdego nowo dodanego dźwięku. Powstają odległości 0, 12, 19, 24, 31, 36, 38, 43, 48, 50, 55, 57, 60… czyli wszystkie, które da się zapisać jako 12·a + 19·b. Od 198 półtonów wzwyż szkielet wypełnia już każdy półton: 197 to największa odległość, której nie da się złożyć z oktaw i duodecym.</p>
