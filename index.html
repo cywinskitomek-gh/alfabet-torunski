@@ -32,9 +32,6 @@ header.hero{padding-block:clamp(40px,8vw,96px) 28px}
 .kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,8vw,5.4rem);line-height:.98;margin:0;letter-spacing:-.02em;text-wrap:balance}
 .lede{max-width:40rem;font-size:1.12rem;color:var(--ink);margin:22px 0 0}
-.letters{display:grid;grid-template-columns:repeat(11,1fr);gap:clamp(4px,1vw,10px);margin:40px 0 0}
-.letters span{font-family:var(--display);font-weight:700;font-size:clamp(1.5rem,5vw,3.4rem);line-height:1;text-align:center;
-  padding-block:.35em;border-radius:6px;background:var(--bg2)}
 section{padding-block:56px;border-top:1px solid var(--line)}
 h2{font-family:var(--display);font-weight:500;font-size:clamp(1.6rem,3.4vw,2.2rem);margin:0 0 20px;letter-spacing:-.01em}
 p{max-width:42rem;margin:0 0 14px}
@@ -44,7 +41,7 @@ p{max-width:42rem;margin:0 0 14px}
 .places b{font-family:var(--display);font-size:1.3rem;font-weight:700}
 .places .soon{color:var(--muted);font-style:italic}
 .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-@media (max-width:760px){.cols{grid-template-columns:1fr}.letters{grid-template-columns:repeat(6,1fr)}}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
 .wheel{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .facts{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
 .facts li{font-family:var(--mono);font-size:.86rem;color:var(--muted)}
@@ -99,7 +96,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <p class="kicker">Tomasz Cywiński · muzyka i obraz · 2026</p>
   <h1>Alfabet Toruński</h1>
   <p class="lede">Cykl 22 krótkich utworów audiowizualnych o miejscach Torunia. Każda litera alfabetu to jedno miejsce, jeden kolor i jeden obszar harmonii; muzykę tworzą algorytmy napisane przez kompozytora w OpenMusic.</p>
-  <div class="letters" id="letters" aria-label="22 litery cyklu w kolorach palety"></div>
 </header>
 
 <section id="cykl">
@@ -178,8 +174,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     return `rgb(${[f(5), f(3), f(1)].map(x => Math.round(x * 255)).join(",")})`; };
   const col = k => hsv(hue(k), 0.72, 0.82);
 
-  const box = document.getElementById("letters");
-  [...L].forEach((c, k) => { const s = document.createElement("span"); s.textContent = c; s.style.color = col(k); box.append(s); });
 
   const P = {A:["Arsenał","Dwór Artusa"],B:["Ulica Bydgoska"],C:["Łuk Cezara"],D:["Ruiny Zamku Dybów"],E:["Dom Eskenów"],
     F:["Pomnik Flisaka"],G:["Kamienica pod Gwiazdą"],J:["Katedra św. św. Janów"],K:["Pomnik Mikołaja Kopernika"],
