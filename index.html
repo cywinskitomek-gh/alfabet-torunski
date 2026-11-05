@@ -82,6 +82,12 @@ p{max-width:42rem;margin:0 0 14px}
 .calc h3{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .calc form{display:flex;flex-wrap:wrap;gap:10px}
 .calc input[type=number]{font:1rem var(--mono)}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:.88rem;color:var(--ink);font-weight:500}
+.calc .field input{flex:0 0 auto;width:100%;height:auto}
+.calc form{align-items:flex-end}
+.play{font:500 .9rem var(--body);padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;margin-left:8px}
+.play:hover{border-color:var(--gold)}
 .calc input{flex:1 1 260px;min-width:0;font:1rem var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .calc input:focus-visible,.calc button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .calc button{font:500 1rem var(--body);padding:10px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -148,7 +154,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 <section id="system">
   <h2>System liter</h2>
   <div class="notation" role="note">
-    <p><b>Zapis wysokości dźwięków na tej stronie.</b> Numeracja jak w MIDI, OpenMusic i programach Steinberga: <b>C3 = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to C3–B3; fortepian: A-1–C7, MIDI 21–108). W części programów i literatury to samo C nazywa się C4.</p>
+    <p><b>Zapis wysokości dźwięków na tej stronie: C3 = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to C3–B3; fortepian: A-1–C7, MIDI 21–108). Tak samo numerują OpenMusic, Cubase i Nuendo, Pro Tools, Ableton Live, Logic, Studio One i instrumenty Yamahy. W innych konwencjach to samo C nazywa się inaczej: C4 w Reaperze i w literaturze naukowej, C5 w FL Studio. Tutaj zawsze obowiązuje C3.</p>
     <p>Nazwy dźwięków anglosaskie: <b>B</b> to polskie h, <b>Bb</b> to polskie b; krzyżyk to #, bemol to b (C# = cis, Eb = es, Ab = as).</p>
   </div>
   <p>Wszystkie elementy cyklu wynikają z jednego modelu: litera wyznacza obszar harmonii, parę kolorów i tablicę barw (LUT) dla obrazu. Kliknij literę na kole:</p>
@@ -171,6 +177,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <summary>Tabela 22 liter</summary>
     <div class="tbl"><table id="ltable"></table></div>
   </details>
+  <p style="margin-top:22px"><a href="system.html">Szczegółowy opis systemu, z nazwami funkcji OpenMusic →</a></p>
 </section>
 
 <section id="napiecie">
@@ -225,10 +232,10 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <p class="muted" style="font-size:.95rem">W OpenMusic robią to funkcje <span style="font-family:var(--mono)">set-matrix-lmidic</span> (matryca dla tolerancji, liczby harmonicznych i skali) oraz <span style="font-family:var(--mono)">lmidic-to-tension</span> (pierwsza matryca zawierająca wszystkie dźwięki). Dla innej skali niż fortepian napięcie liczy się od jej górnej granicy: górna granica − F.</p>
 
   <div class="calc">
-    <h3>Policz napięcie</h3>
+    <h3>Oblicz napięcie</h3>
     <form id="tform">
-      <label for="tin" class="muted" style="flex-basis:100%;font-size:.92rem">Dźwięki oddzielone spacjami: nazwy (C3, F#2, Bb4; C3 = środkowe C), numery MIDI albo midicenty</label>
-      <input id="tin" value="C3 E3 G3" autocomplete="off" spellcheck="false">
+      <div class="field" style="flex:1 1 280px"><label for="tin">Dźwięki (nazwy, np. C3 F#2 Bb4, numery MIDI albo midicenty)</label>
+      <input id="tin" value="C3 E3 G3" autocomplete="off" spellcheck="false" style="width:100%"></div>
       <button type="submit">Oblicz</button>
     </form>
     <div class="presets" id="presets"></div>
@@ -250,14 +257,14 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <div class="calc">
     <h3>Matryca napięcia i wybór dźwięków</h3>
     <form id="mform">
-      <label for="min" class="muted" style="flex-basis:100%;font-size:.92rem">Napięcie (0–285), ile dźwięków i środek krzywej Gaussa (σ = oktawa)</label>
-      <input id="min" type="number" min="0" max="285" value="215" style="flex:0 1 110px">
-      <input id="mn" type="number" min="1" max="24" value="5" style="flex:0 1 90px" aria-label="ile dźwięków">
-      <input id="mc" value="C3" style="flex:0 1 110px" aria-label="środek krzywej">
+      <div class="field" style="flex:0 1 130px"><label for="min">Napięcie (0–285)</label><input id="min" type="number" min="0" max="285" value="215"></div>
+      <div class="field" style="flex:0 1 120px"><label for="mn">Ile dźwięków</label><input id="mn" type="number" min="1" max="24" value="5"></div>
+      <div class="field" style="flex:0 1 250px"><label for="mc">Środek krzywej Gaussa (σ = oktawa)</label><input id="mc" value="C3"></div>
       <button type="submit">Losuj</button>
     </form>
     <div id="mout" aria-live="polite"></div>
   </div>
+  <p style="margin-top:22px"><a href="system.html">Szczegółowy opis systemu, z nazwami funkcji OpenMusic →</a></p>
 </section>
 
 <section id="filmy">
@@ -343,10 +350,16 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       tt.textContent = `${p} ${v}`;
     }
     sel("circle", {cx: C, cy: C, r: RL - 26, fill: "none", stroke: getComputedStyle(document.documentElement).getPropertyValue("--line").trim()});
-    const k = cur, g = grot(k), o = grot(opp(k));
-    sel("line", {x1: C, y1: C, x2: PX(o, R1 - 4), y2: PY(o, R1 - 4), stroke: opCol(k), "stroke-width": 4, "stroke-linecap": "round", "stroke-opacity": .9});
-    sel("line", {x1: C, y1: C, x2: PX(g, R1 - 4), y2: PY(g, R1 - 4), stroke: col(k), "stroke-width": 6, "stroke-linecap": "round"});
-    sel("circle", {cx: C, cy: C, r: 6, fill: ink});
+    const k = cur, g = grot(k), o = grot(opp(k)), RN = RL - 34;
+    // igla-strzala: grot przy literze (biegun 1), lotka przy biegunie 2, jednakowa grubosc, wewnatrz kola
+    const gx = PX(g, RN), gy = PY(g, RN), ox = PX(o, RN), oy = PY(o, RN);
+    const ux = (gx - ox) / (2 * RN), uy = (gy - oy) / (2 * RN), qx = -uy, qy = ux, hl = 18, hw = 8;
+    sel("line", {x1: ox, y1: oy, x2: C, y2: C, stroke: opCol(k), "stroke-width": 3});
+    sel("line", {x1: C, y1: C, x2: gx - ux * hl * 0.7, y2: gy - uy * hl * 0.7, stroke: col(k), "stroke-width": 3});
+    sel("path", {d: `M ${gx + ux * 4} ${gy + uy * 4} L ${gx - ux * hl + qx * hw} ${gy - uy * hl + qy * hw} L ${gx - ux * hl - qx * hw} ${gy - uy * hl - qy * hw} Z`, fill: col(k)});
+    for (const d of [0, 9, 18]) { const ax = ox + ux * (d + 12), ay = oy + uy * (d + 12);
+      sel("path", {d: `M ${ax - ux * 8 + qx * 7} ${ay - uy * 8 + qy * 7} L ${ax} ${ay} L ${ax - ux * 8 - qx * 7} ${ay - uy * 8 - qy * 7}`, fill: "none", stroke: opCol(k), "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round"}); }
+    sel("circle", {cx: C, cy: C, r: 4, fill: ink});
     [...L].forEach((c, i) => {
       const on = i === k, op = i === opp(k), x = PX(grot(i), RL), y = PY(grot(i), RL);
       const gr = sel("g", {class: "lt", tabindex: 0, role: "button", "aria-pressed": on, "aria-label": `Litera ${label(c)}, napięcie ${grot(i)}`});
@@ -357,7 +370,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       gr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(i); }
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show((i + (e.key === "ArrowRight" ? 1 : 21)) % 22); sw.querySelectorAll(".lt")[cur].focus(); } });
     });
-    const ct = sel("text", {x: C, y: C + 44, fill: mut, "font-size": 14, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle"});
+    const ct = sel("text", {x: C, y: C + 44, fill: mut, "font-size": 14, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle", "paint-order": "stroke", stroke: getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(), "stroke-width": 5});
     ct.textContent = `${g} · ${o}`;
   }
   function show(k) {
@@ -368,7 +381,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
         <dd class="top"><div class="muted" style="font-size:.95rem;margin-bottom:8px">igła ${label(c)} ↔ ${label(L[o])}</div>
           <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></dd>
         <dt>grot (biegun 1)</dt><dd><b>${grot(k)}</b> · barwa ${hue(k).toFixed(1)}°</dd>
-        <dt>biegun 2</dt><dd><b>${grot(o)}</b> · grot litery ${L[o]} · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
+        <dt>biegun 2</dt><dd><b>${grot(o)}</b> · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
         <dt>dźwięki C3–B3</dt><dd><div class="pcs">${pcs.map(p => `<span>${p}</span>`).join("")}</div>
           <span class="muted" style="font-size:.9rem">${pcs.length} ${scale(pcs.length) ? "· " + scale(pcs.length) : ""}</span></dd>
         <dt>miejsca</dt><dd>${pl ? pl.map(esc).join(", ") : '<span class="muted">w przygotowaniu</span>'}</dd>
@@ -379,6 +392,19 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     [...L].map((c, k) => { const m = pcsAt(grot(k)).length;
       return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}<div class="muted" style="font-family:var(--mono);font-size:.78rem">${pcsAt(grot(k)).join(" ")}</div></td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
   show(0);
+
+  // dzwiek: fala trojkatna jak w Szkicowniku nut; arpeggio w gore, potem akord; calosc ponizej 2 s
+  let actx = null;
+  function play(ms) {
+    if (!ms || !ms.length) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    if (actx.state === "suspended") actx.resume();
+    const n = ms.length, now = actx.currentTime + 0.03, step = Math.min(0.12, 0.6 / n), end = now + n * step + 1.2, g0 = 0.22 / Math.sqrt(n);
+    ms.forEach((m, i) => { const o = actx.createOscillator(), g = actx.createGain(), t0 = now + i * step;
+      o.type = "triangle"; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(g0, t0 + 0.01); g.gain.setValueAtTime(g0, end - 0.3); g.gain.linearRampToValueAtTime(0, end);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(end + 0.05); });
+  }
 
   // kalkulator napiecia
   const tension = ch => { const m = Math.min(...ch); for (let t = 0; t < 400; t++) { const F = 108 - t; if (F > m) continue; if (ch.every(x => inS(x - F))) return t; } return null; };
@@ -392,21 +418,24 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const words = (a, b) => [a ? `${a} okt.` : "", b ? `${b} duodec.` : ""].filter(Boolean).join(" + ") || "fundament";
   const letterOf = t => { const tt = lo + (((t - lo) % n) + n) % n; let k = Math.floor((tt - lo + 3) / 6); const off = tt - lo - 6 * k; return [k % 22, off]; };
   const out = document.getElementById("tout"), tin = document.getElementById("tin");
-  function calc() {
+  let lastCh = [], lastM = [];
+  function calc(sound) {
     let ch;
     try { ch = [...new Set(parse(tin.value))].sort((a, b) => a - b); } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
     if (!ch.length) { out.innerHTML = '<p class="err">Wpisz co najmniej jeden dźwięk.</p>'; return; }
     const bad = ch.filter(x => x < 21 || x > 108);
     if (bad.length) { out.innerHTML = `<p class="err">Poza skalą fortepianu (A-1–C7, MIDI 21–108): ${bad.map(nm).join(", ")}</p>`; return; }
     const t = tension(ch), F = 108 - t, [k, off] = letterOf(t);
+    lastCh = ch; if (sound) play(ch);
     out.innerHTML = `<div class="res"><div class="t">${t}</div>
-      <div><div>napięcie ${esc(ch.map(nm).join(" "))}</div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
+      <div><div>napięcie ${esc(ch.map(nm).join(" "))}<button type="button" class="play" data-play="c">▶ Odtwórz</button></div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
       <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div>`;
   }
-  document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(); });
+  document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(true); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) play(b.dataset.play === "c" ? lastCh : lastM); });
   const EX = [["D3","pojedynczy dźwięk"],["C3 C4","oktawa"],["C3 G3","kwinta"],["C3 E3 G3","trójdźwięk durowy"],["C3 Eb3 G3","trójdźwięk molowy"],["G2 B2 D3 F3","septymowy G7"],["C3 C#3","półton"],["C3 D3 E3 F3 G3 A3 B3","skala C-dur"]];
   const pr = document.getElementById("presets");
-  EX.forEach(([s]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.addEventListener("click", () => { tin.value = s; calc(); }); pr.append(b); });
+  EX.forEach(([s]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.addEventListener("click", () => { tin.value = s; calc(true); }); pr.append(b); });
   document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
     EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
   calc();
@@ -418,18 +447,19 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       let u = Math.random() * tot, i = 0; while (i < w.length - 1 && (u -= w[i]) >= 0) i++; out.push(items.splice(i, 1)[0]); }
     return out.sort((a, b) => a - b); };
   const mout = document.getElementById("mout");
-  function mcalc() {
+  function mcalc(sound) {
     const tt = Math.max(0, Math.min(285, parseInt(document.getElementById("min").value, 10) || 0));
     const k = Math.max(1, Math.min(24, parseInt(document.getElementById("mn").value, 10) || 1));
     let c; try { c = parse(document.getElementById("mc").value)[0]; } catch (e) { mout.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
     const M = matrixOf(tt), band = M.filter(x => Math.abs(x - c) <= 12), pool = band.length ? band : [M.reduce((a, b) => Math.abs(b - c) < Math.abs(a - c) ? b : a)];
     const ch = gaussPick(pool, k, c, 12), real = tension(ch);
+    lastM = ch; if (sound) play(ch);
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin-bottom:6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)}</div>
       <div style="display:grid;gap:4px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div>
-      <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>`;
+      <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span><button type="button" class="play" data-play="m">▶ Odtwórz</button></p>`;
   }
-  document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(); });
+  document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   mcalc();
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => drawSys());
 })();
