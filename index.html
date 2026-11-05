@@ -152,7 +152,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   </div>
 
   <ol class="chain">
-    <li><div><h3>Kwinta o 2 centy</h3><p>Kwinta temperowana jest o 1,955 centa węższa od czystej. Ta poprawka to komat pitagorejski rozłożony na 12 kwint: 12 czystych kwint daje 8423,46 centa, a 7 oktaw 8400, więc różnica 23,46 centa dzielona na 12 to 1,955 centa na kwintę. W stroju równomiernie temperowanym czysto współbrzmią więc jedynie oktawy, a duodecymy (oktawy z kwintą) mają odchylenie ok. 2 centów. Przy tolerancji 2 centów harmonia opiera się na liczbach 2 i 3: jest pitagorejska, choć zapisana w zwykłym stroju równomiernie temperowanym.</p><p class="num">tolerancja 2 centy · 3 harmoniczne</p></div></li>
+    <li><div><h3>Kwinta o 2 centy</h3><p>Kwinta temperowana jest o 1,955 centa węższa od czystej. Ta poprawka to komat pitagorejski rozłożony na 12 kwint: 12 czystych kwint daje 8423,46 centa, a 7 oktaw 8400, więc różnica 23,46 centa dzielona na 12 to 1,955 centa na kwintę. W stroju równomiernie temperowanym czysto współbrzmią więc jedynie oktawy, a duodecymy (oktawy z kwintą) mają odchylenie ok. 2 centów. Oktawy nie wnoszą więc żadnego napięcia; „nie stroić” zaczyna dopiero duodecyma, a każda kolejna dokłada ok. 2 centy odstrojenia. Im więcej duodecym potrzeba, żeby połączyć dźwięki współbrzmienia, tym większe odstrojenie i tym wyższe napięcie. Przy tolerancji 2 centów harmonia opiera się na liczbach 2 i 3: jest pitagorejska, choć zapisana w zwykłym stroju równomiernie temperowanym.</p><p class="num">tolerancja 2 centy · 3 harmoniczne</p></div></li>
     <li><div><h3>Napięcie (tension)</h3><p>Każde współbrzmienie, od pojedynczego dźwięku po klaster, dostaje jedną liczbę: napięcie. Im wyższa liczba, tym bardziej dysonansowe brzmienie. Kwinta C3–G3 ma napięcie 60, trójdźwięk C3–E3–G3 120. <a href="#napiecie">Jak to się liczy</a>.</p><p class="num">skala fortepianu 21–108 MIDI · maksimum 285</p></div></li>
     <li><div><h3>Koło napięcia</h3><p>W oktawie razkreślnej (C3–B3) co 19 kroków napięcia przybywa jeden dźwięk, w kolejności kwint w dół. Między tymi punktami zestaw dźwięków z każdym krokiem przesuwa się o półton w dół. Przy 113 pojawia się pierwsza pentatonika, przy 246 pełny klaster dwunastu dźwięków. Odcinek 113–244 zamknięto w koło 132 punktów.</p><p class="num">B 37 · E 56 · A 75 · D 94 · G 113 · C 132 · F 151 · Bb 170 · Eb 189 · Ab 208 · Db 227 · Gb 246</p></div></li>
     <li><div><h3>22 litery, 22 igły</h3><p>Litery stoją na kole co 6 kroków. Każda jest igłą kompasu: grot (główny biegun) na napięciu litery i słabszy biegun naprzeciw, 66 kroków dalej, dokładnie na grocie litery przeciwnej.</p><p class="num">A 113 ↔ L 179 · waga bieguna 1 i 0,7</p></div></li>
@@ -173,6 +173,22 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">1. Szkielet z oktaw i duodecym</h3>
   <p>Od punktu wyjścia dokładamy oktawę (12 półtonów) i duodecymę, czyli oktawę z kwintą (19 półtonów), a potem to samo od każdego nowo dodanego dźwięku. Powstają odległości 0, 12, 19, 24, 31, 36, 38, 43, 48, 50, 55, 57, 60… czyli wszystkie, które da się zapisać jako 12·a + 19·b. Od 198 półtonów wzwyż szkielet wypełnia już każdy półton: 197 to największa odległość, której nie da się złożyć z oktaw i duodecym.</p>
   <p>Dlaczego tylko te dwa interwały: oktawa (2. harmoniczna) jest w stroju równomiernym czysta, a duodecyma (3. harmoniczna) jest od czystej węższa o 1,955 centa, czyli o 1/12 komatu pitagorejskiego, i mieści się w tolerancji 2 centów. Tercja wielka z 5. harmonicznej odbiega o 13,7 centa i do szkieletu nie wchodzi.</p>
+  <p>Oktawy w stroju równomiernym są czyste, więc niczego nie odstrajają: dźwięk i jego oktawy to wciąż napięcie samego dźwięku. Odstrojenie pojawia się dopiero z duodecymą i rośnie z każdą następną. Każdy dźwięk w odległości 12·a + 19·b od fundamentu potrzebuje dokładnie b duodecym (oktawy niczego nie zmieniają), a liczbę b wyznacza sam interwał w obrębie oktawy:</p>
+  <div class="tbl"><table style="min-width:520px"><thead><tr><th>interwał od fundamentu (mod oktawa)</th><th>duodecymy b</th><th>odstrojenie</th></tr></thead><tbody>
+    <tr><td>pryma / oktawa</td><td>0</td><td>0 ct</td></tr>
+    <tr><td>kwinta</td><td>1</td><td>2,0 ct</td></tr>
+    <tr><td>sekunda wielka</td><td>2</td><td>3,9 ct</td></tr>
+    <tr><td>seksta wielka</td><td>3</td><td>5,9 ct</td></tr>
+    <tr><td>tercja wielka</td><td>4</td><td>7,8 ct</td></tr>
+    <tr><td>septyma wielka</td><td>5</td><td>9,8 ct</td></tr>
+    <tr><td>tryton</td><td>6</td><td>11,7 ct</td></tr>
+    <tr><td>sekunda mała</td><td>7</td><td>13,7 ct</td></tr>
+    <tr><td>seksta mała</td><td>8</td><td>15,6 ct</td></tr>
+    <tr><td>tercja mała</td><td>9</td><td>17,6 ct</td></tr>
+    <tr><td>septyma mała</td><td>10</td><td>19,6 ct</td></tr>
+    <tr><td>kwarta</td><td>11</td><td>21,5 ct</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:14px">Każda duodecyma to 19 półtonów, więc dźwięk wymagający b duodecym musi leżeć co najmniej 19·b półtonów nad fundamentem. Im więcej duodecym, tym niżej musi zejść fundament i tym wyższe napięcie. Stąd w oktawie C3–B3 nowy dźwięk pojawia się co 19 kroków napięcia: każdy kolejny to jedna duodecyma więcej.</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">2. Matryca w skali fortepianu</h3>
   <p>Punkt wyjścia szkieletu stawiamy na najwyższym dźwięku fortepianu (MIDI 108). W skali 21–108 mieści się wtedy tylko ten jeden dźwięk: to napięcie 0. Każdy kolejny krok przesuwa cały szkielet o półton w dół. Przy napięciu 12 pojawia się pierwszy dwudźwięk (oktawa 96–108), przy 19 trzeci dźwięk. Przy 285 matryca wypełnia całą klawiaturę: 87 półtonów skali fortepianu plus 198 półtonów do pełnego szkieletu. Dla innej skali maksimum jest inne, np. dla smyczków (MIDI 24–93) 267.</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">3. Napięcie dowolnego współbrzmienia</h3>
