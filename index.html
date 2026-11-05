@@ -250,7 +250,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <form id="tform">
       <div class="field" style="flex:1 1 280px"><label for="tin">Dźwięki (nazwy, np. C3 F#2 Bb4, numery MIDI albo midicenty)</label>
       <input id="tin" value="C3 E3 G3" autocomplete="off" spellcheck="false" style="width:100%"></div>
-      <button type="submit">Oblicz</button>
       <button type="button" class="play" data-play="c">▶ Odtwórz</button>
       <button type="button" id="tclear">Wyczyść</button>
     </form>
@@ -519,7 +518,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     miniWheel(document.getElementById("cwheel"), t);
   }
   document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(true); });
-  document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) play(b.dataset.play === "c" ? lastCh : lastM); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (!b) return; if (b.dataset.play === "c") { calc(false); play(lastCh); } else play(lastM); });
   const EX = [["D3","pojedynczy dźwięk"],["C3 C4","oktawa"],["C3 G3","kwinta"],["C3 E3 G3","trójdźwięk durowy"],["C3 Eb3 G3","trójdźwięk molowy"],["G2 B2 D3 F3","septymowy G7"],["C3 C#3","półton"],["C3 D3 E3 F3 G3 A3 B3","skala C-dur"]];
   document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
     EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
@@ -550,7 +549,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     ch.sort((a, b2) => a - b2); tin.value = ch.map(nm).join(" "); calc(false);
   });
   kbw.addEventListener("input", buildKeys);
-  tin.addEventListener("input", () => { try { markKeys([...new Set(parse(tin.value))]); } catch (e) {} });
+  // wpisywanie: napiecie liczone na biezaco; niedokonczone nazwy (np. samo „C”) nie kasuja poprzedniego wyniku
+  tin.addEventListener("input", () => { try { parse(tin.value); } catch (e) { return; } calc(false); });
   document.getElementById("tclear").addEventListener("click", () => { tin.value = ""; calc(false); });
   buildKeys();
   calc();
