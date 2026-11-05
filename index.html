@@ -395,17 +395,34 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
   // dzwiek: fala trojkatna jak w Szkicowniku nut; arpeggio w gore, kazdy dzwiek jak w fortepianie:
   // szybki atak, bez sustainu, wybrzmiewanie wykladnicze (ok. 4 s)
-  let actx = null;
+  // panorama wg wysokosci (nisko z lewej, wysoko z prawej, jak przy fortepianie) i lekki pogloss stereo
+  let actx = null, bus = null;
+  function audio() {
+    if (actx) return actx;
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    bus = actx.createGain();
+    const dry = actx.createGain(), wet = actx.createGain(), rev = actx.createConvolver();
+    dry.gain.value = 0.85; wet.gain.value = 0.28;
+    // odpowiedz impulsowa: szum z wykladniczym zanikiem ok. 2,5 s, inny w kazdym kanale
+    const sr = actx.sampleRate, len = Math.floor(sr * 2.6), ir = actx.createBuffer(2, len, sr);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) * Math.exp(-i / (sr * 0.6)); }
+    rev.buffer = ir;
+    bus.connect(dry); dry.connect(actx.destination);
+    bus.connect(rev); rev.connect(wet); wet.connect(actx.destination);
+    return actx;
+  }
   function play(ms) {
     if (!ms || !ms.length) return;
-    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    try { audio(); } catch (e) { return; }
     if (actx.state === "suspended") actx.resume();
     const n = ms.length, now = actx.currentTime + 0.03, step = Math.min(0.12, 0.6 / n), g0 = 0.3 / Math.sqrt(n), tau = 0.9, len = 4.2;
     ms.forEach((m, i) => { const o = actx.createOscillator(), g = actx.createGain(), t0 = now + i * step;
       o.type = "triangle"; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
       g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(g0, t0 + 0.006);
       g.gain.setTargetAtTime(0, t0 + 0.006, tau); g.gain.setValueAtTime(g0 * Math.exp(-(len - 0.106) / tau), t0 + len - 0.1); g.gain.linearRampToValueAtTime(0, t0 + len);
-      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + len + 0.05); });
+      let out = g;
+      if (actx.createStereoPanner) { const pn = actx.createStereoPanner(); pn.pan.value = Math.max(-0.8, Math.min(0.8, (m - 64) / 36)); g.connect(pn); out = pn; }
+      o.connect(g); out.connect(bus); o.start(t0); o.stop(t0 + len + 0.05); });
   }
 
   // kalkulator napiecia
