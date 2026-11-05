@@ -354,14 +354,14 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     }
     sel("circle", {cx: C, cy: C, r: RL - 26, fill: "none", stroke: getComputedStyle(document.documentElement).getPropertyValue("--line").trim()});
     const k = cur, g = grot(k), o = grot(opp(k)), RN = RL - 34;
-    // igla-strzala: grot przy literze (biegun 1), lotka przy biegunie 2, jednakowa grubosc, wewnatrz kola
+    // igla-strzala: grot przy literze (biegun 1), lotka (trojkat jak grot) przy biegunie 2, jednakowa grubosc, wewnatrz kola
     const gx = PX(g, RN), gy = PY(g, RN), ox = PX(o, RN), oy = PY(o, RN);
     const ux = (gx - ox) / (2 * RN), uy = (gy - oy) / (2 * RN), qx = -uy, qy = ux, hl = 18, hw = 8;
     sel("line", {x1: ox, y1: oy, x2: C, y2: C, stroke: opCol(k), "stroke-width": 3});
     sel("line", {x1: C, y1: C, x2: gx - ux * hl * 0.7, y2: gy - uy * hl * 0.7, stroke: col(k), "stroke-width": 3});
     sel("path", {d: `M ${gx + ux * 4} ${gy + uy * 4} L ${gx - ux * hl + qx * hw} ${gy - uy * hl + qy * hw} L ${gx - ux * hl - qx * hw} ${gy - uy * hl - qy * hw} Z`, fill: col(k)});
-    for (const d of [0, 9, 18]) { const ax = ox + ux * (d + 12), ay = oy + uy * (d + 12);
-      sel("path", {d: `M ${ax - ux * 8 + qx * 7} ${ay - uy * 8 + qy * 7} L ${ax} ${ay} L ${ax - ux * 8 - qx * 7} ${ay - uy * 8 - qy * 7}`, fill: "none", stroke: opCol(k), "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round"}); }
+    // lotka w ksztalcie grotu: trojkat przy biegunie 2, skierowany tak jak grot
+    sel("path", {d: `M ${ox + ux * hl} ${oy + uy * hl} L ${ox + qx * hw} ${oy + qy * hw} L ${ox - qx * hw} ${oy - qy * hw} Z`, fill: opCol(k)});
     sel("circle", {cx: C, cy: C, r: 4, fill: ink});
     [...L].forEach((c, i) => {
       const on = i === k, op = i === opp(k), x = PX(grot(i), RL), y = PY(grot(i), RL);
