@@ -108,6 +108,9 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .b{height:68px;background:#22252b;border:1px solid #000;color:#aaa;z-index:2}
 .kbin .w.on{background:#e8c66a;color:#1b1d22}
 .kbin .b.on{background:#c9a23e;color:#111}
+.kbin .w.off{background:#6f6c66;border-color:#55524d;color:#3f3d39}
+.kbin .b.off{background:#3a3d44;border-color:#2a2c31;color:#666}
+#swheel .hit{fill:transparent;cursor:pointer}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
 @media (max-width:760px){.cres{grid-template-columns:1fr}}
@@ -283,6 +286,11 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       <button type="submit">Losuj</button>
       <button type="button" class="play" data-play="m">▶ Odtwórz</button>
     </form>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
+      <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: szare klawisze są poza matrycą, złote to wylosowane dźwięki</label>
+        <div class="kb" id="mkb" aria-labelledby="mkblab"><div class="kbin" id="mkbin"></div></div></div>
+      <div class="field" style="flex:0 1 240px"><label for="mkbw">Szerokość klawiszy</label><input id="mkbw" type="range" min="14" max="44" value="22" style="padding:0"></div>
+    </div>
     <div id="mout" aria-live="polite"></div>
   </div>
   <p style="margin-top:22px"><a href="system.html">Szczegółowy opis systemu, z nazwami funkcji OpenMusic →</a></p>
@@ -418,6 +426,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     [...L].forEach((c, i) => {
       const on = i === k, op = i === opp(k), x = PX(grot(i), RL), y = PY(grot(i), RL);
       const gr = sel("g", {class: "lt", tabindex: 0, role: "button", "aria-pressed": on, "aria-label": `Litera ${label(c)}, napięcie ${grot(i)}`});
+      // caly wycinek litery (grot ± 3) od srodka do pierscienia jest aktywny – latwiej trafic palcem
+      { const g0 = grot(i) - 3, g1 = grot(i) + 3, r0 = 40, r1 = R2;
+        sel("path", {class: "hit", d: `M ${PX(g0, r0)} ${PY(g0, r0)} L ${PX(g0, r1)} ${PY(g0, r1)} A ${r1} ${r1} 0 0 1 ${PX(g1, r1)} ${PY(g1, r1)} L ${PX(g1, r0)} ${PY(g1, r0)} A ${r0} ${r0} 0 0 0 ${PX(g0, r0)} ${PY(g0, r0)} Z`}, gr); }
       sel("circle", {cx: x, cy: y, r: on ? 17 : 13.5, fill: on ? col(i) : op ? opCol(k) : bg2, stroke: col(i), "stroke-width": on ? 0 : 2}, gr);
       const t = sel("text", {x, y, fill: on || op ? "#fff" : col(i), "font-size": on ? 20 : 16, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central"}, gr);
       t.textContent = c;
@@ -501,7 +512,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     let ch;
     lastCh = [];
     try { ch = [...new Set(parse(tin.value))].sort((a, b) => a - b); } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
-    markKeys(ch);
+    if (typeof ckb !== "undefined") ckb.set(ch);
     if (!ch.length) { out.innerHTML = '<p class="muted">Kliknij klawisze albo wpisz dźwięki.</p>'; return; }
     const bad = ch.filter(x => x < 21 || x > 108);
     if (bad.length) { out.innerHTML = `<p class="err">Poza skalą fortepianu (A-1–C7, MIDI 21–108): ${bad.map(nm).join(", ")}</p>`; return; }
@@ -523,37 +534,40 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const EX = [["D3","pojedynczy dźwięk"],["C3 C4","oktawa"],["C3 G3","kwinta"],["C3 E3 G3","trójdźwięk durowy"],["C3 Eb3 G3","trójdźwięk molowy"],["G2 B2 D3 F3","septymowy G7"],["C3 C#3","półton"],["C3 D3 E3 F3 G3 A3 B3","skala C-dur"]];
   document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
     EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
-  // klawiatura fortepianu A-1..C7 (MIDI 21-108): klik = dodaj/usun dzwiek, gra go i od razu liczy napiecie
-  const kbin = document.getElementById("kbin"), kb = document.getElementById("kb"), kbw = document.getElementById("kbw");
+  // klawiatura fortepianu A-1..C7 (MIDI 21-108), przewijana, z regulowana szerokoscia klawiszy
   const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
-  function buildKeys() {
-    const W = +kbw.value, centerFrac = kb.scrollWidth ? (kb.scrollLeft + kb.clientWidth / 2) / kb.scrollWidth : null;
-    kbin.textContent = ""; let wi = 0;
-    for (let m = 21; m <= 108; m++) {
-      const b = document.createElement("button"); b.type = "button"; b.dataset.m = m;
-      b.setAttribute("aria-label", nm(m)); b.setAttribute("aria-pressed", "false");
-      if (isBlack(m)) { b.className = "b"; b.style.left = (wi * W - W * 0.32) + "px"; b.style.width = (W * 0.64) + "px"; }
-      else { b.className = "w"; b.style.left = (wi * W) + "px"; b.style.width = W + "px"; if (m % 12 === 0) b.textContent = nm(m); wi++; }
-      kbin.append(b);
+  function keyboard(kb, kbin, kbw, onKey) {
+    let on = new Set(), off = null;
+    function apply() { kbin.querySelectorAll("button").forEach(b => { const m = +b.dataset.m, o = on.has(m);
+      b.classList.toggle("on", o); b.classList.toggle("off", !!off && !off.has(m)); b.setAttribute("aria-pressed", o); }); }
+    function build() {
+      const W = +kbw.value, centerFrac = kb.scrollWidth ? (kb.scrollLeft + kb.clientWidth / 2) / kb.scrollWidth : null;
+      kbin.textContent = ""; let wi = 0;
+      for (let m = 21; m <= 108; m++) {
+        const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.setAttribute("aria-label", nm(m));
+        if (isBlack(m)) { b.className = "b"; b.style.left = (wi * W - W * 0.32) + "px"; b.style.width = (W * 0.64) + "px"; }
+        else { b.className = "w"; b.style.left = (wi * W) + "px"; b.style.width = W + "px"; if (m % 12 === 0) b.textContent = nm(m); wi++; }
+        kbin.append(b);
+      }
+      kbin.style.width = (wi * W) + "px"; apply();
+      if (centerFrac === null || !isFinite(centerFrac)) { const c3 = kbin.querySelector('[data-m="60"]'); kb.scrollLeft = c3.offsetLeft - kb.clientWidth / 2 + W / 2; }
+      else kb.scrollLeft = centerFrac * kb.scrollWidth - kb.clientWidth / 2;
     }
-    kbin.style.width = (wi * W) + "px";
-    try { markKeys([...new Set(parse(tin.value))]); } catch (e) {}
-    if (centerFrac === null || !isFinite(centerFrac)) { const c3 = kbin.querySelector('[data-m="60"]'); kb.scrollLeft = c3.offsetLeft - kb.clientWidth / 2 + W / 2; }
-    else kb.scrollLeft = centerFrac * kb.scrollWidth - kb.clientWidth / 2;
+    kbin.addEventListener("click", e => { const b = e.target.closest("button"); if (b) onKey(+b.dataset.m); });
+    kbw.addEventListener("input", build);
+    build();
+    return { set(o, f) { on = new Set(o || []); off = f ? new Set(f) : null; apply(); } };
   }
-  function markKeys(ch) { const s = new Set(ch); kbin.querySelectorAll("button").forEach(b => { const on = s.has(+b.dataset.m); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
-  kbin.addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return;
-    const m = +b.dataset.m; let ch = [];
+  // kalkulator: klik = dodaj/usun dzwiek, gra go i od razu liczy napiecie
+  const ckb = keyboard(document.getElementById("kb"), document.getElementById("kbin"), document.getElementById("kbw"), m => {
+    let ch = [];
     try { ch = [...new Set(parse(tin.value))]; } catch (err) { ch = []; }
     if (ch.includes(m)) ch = ch.filter(x => x !== m); else { ch.push(m); play([m]); }
     ch.sort((a, b2) => a - b2); tin.value = ch.map(nm).join(" "); calc(false);
   });
-  kbw.addEventListener("input", buildKeys);
   // wpisywanie: napiecie liczone na biezaco; niedokonczone nazwy (np. samo „C”) nie kasuja poprzedniego wyniku
   tin.addEventListener("input", () => { try { parse(tin.value); } catch (e) { return; } calc(false); });
   document.getElementById("tclear").addEventListener("click", () => { tin.value = ""; calc(false); });
-  buildKeys();
   calc();
 
   // matryca napiecia i losowanie krzywa Gaussa (jak gauss-pick-pitches, band 1)
@@ -563,21 +577,27 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       let u = Math.random() * tot, i = 0; while (i < w.length - 1 && (u -= w[i]) >= 0) i++; out.push(items.splice(i, 1)[0]); }
     return out.sort((a, b) => a - b); };
   const mout = document.getElementById("mout");
-  function mcalc(sound) {
+  let mkb = null, mM = [];
+  function mcalc(sound, pick = true) {
     const tt = Math.max(0, Math.min(285, parseInt(document.getElementById("min").value, 10) || 0));
     const k = Math.max(1, Math.min(24, parseInt(document.getElementById("mn").value, 10) || 1));
     let c; try { c = parse(document.getElementById("mc").value)[0]; } catch (e) { mout.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
     if (c === undefined) { mout.innerHTML = '<p class="err">Wpisz środek krzywej, np. C3.</p>'; return; }
     const s = Math.max(1, Math.min(48, parseInt(document.getElementById("ms").value, 10) || 12));
     const M = matrixOf(tt), band = M.filter(x => Math.abs(x - c) <= s), pool = band.length ? band : [M.reduce((a, b) => Math.abs(b - c) < Math.abs(a - c) ? b : a)];
-    const ch = gaussPick(pool, k, c, s), real = tension(ch);
-    lastM = ch; if (sound) play(ch);
+    const ch = pick ? gaussPick(pool, k, c, s) : [], real = ch.length ? tension(ch) : null;
+    mM = M; if (pick) { lastM = ch; if (sound) play(ch); } else lastM = [];
+    if (mkb) mkb.set(ch, M);
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
-    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin-bottom:6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
-      <div style="display:grid;gap:4px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div>
-      <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${nm(c - s)}–${nm(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}`;
+    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
+      ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
+      <details><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
+      ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${nm(c - s)}–${nm(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
+  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => { if (mM.includes(m)) play([m]); });
+  // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
+  for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
   mcalc();
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
