@@ -86,7 +86,7 @@ p{max-width:42rem;margin:0 0 14px}
 .field label{font-size:.88rem;color:var(--ink);font-weight:500}
 .calc .field input{flex:0 0 auto;width:100%;height:auto}
 .calc form{align-items:flex-end}
-.play{font:500 .9rem var(--body);padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;margin-left:8px}
+.play{font:500 .9rem var(--body);padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
 .play:hover{border-color:var(--gold)}
 .calc input{flex:1 1 260px;min-width:0;font:1rem var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .calc input:focus-visible,.calc button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -452,8 +452,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const t = tension(ch), F = 108 - t, [k, off] = letterOf(t);
     lastCh = ch; if (sound) play(ch);
     out.innerHTML = `<div class="res"><div class="t">${t}</div>
-      <div><div>napięcie ${esc(ch.map(nm).join(" "))}<button type="button" class="play" data-play="c">▶ Odtwórz</button></div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
-      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+      <div><div>napięcie ${esc(ch.map(nm).join(" "))}</div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
+      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div>
+      <div style="margin-top:14px"><button type="button" class="play" data-play="c">▶ Odtwórz</button></div>`;
   }
   document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(true); });
   document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) play(b.dataset.play === "c" ? lastCh : lastM); });
@@ -483,7 +484,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin-bottom:6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
       <div style="display:grid;gap:4px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div>
-      <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span><button type="button" class="play" data-play="m">▶ Odtwórz</button></p>`;
+      <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>
+      <div style="margin-top:14px"><button type="button" class="play" data-play="m">▶ Odtwórz</button></div>`;
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   mcalc();
