@@ -81,6 +81,7 @@ p{max-width:42rem;margin:0 0 14px}
 .calc{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:26px;display:grid;gap:14px}
 .calc h3{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
 .calc form{display:flex;flex-wrap:wrap;gap:10px}
+.calc input[type=number]{font:1rem var(--mono)}
 .calc input{flex:1 1 260px;min-width:0;font:1rem var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .calc input:focus-visible,.calc button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .calc button{font:500 1rem var(--body);padding:10px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -199,6 +200,25 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <summary>Przykłady</summary>
     <div class="tbl"><table id="extable"></table></div>
   </details>
+
+  <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">4. Droga odwrotna: od napięcia do współbrzmienia</h3>
+  <p>Przy komponowaniu zwykle znane jest napięcie, a szukane są dźwięki. Punktem wyjścia jest matryca tego napięcia: wszystkie dźwięki skali leżące w odległościach oktaw i duodecym od fundamentu 108 − napięcie (w OpenMusic pudełko <span style="font-family:var(--mono)">tension-to-lmidic</span>). Matryca jest gotowym współbrzmieniem o dokładnie tym napięciu, ale zwykle ma za dużo dźwięków, więc wybiera się z niej podzbiór.</p>
+  <p>Podzbiór może mieć niższe napięcie niż matryca: mniej dźwięków łatwiej mieści się w niższej matrycy. Pojedynczy dźwięk z matrycy 215 ma napięcie 108 − jego numer MIDI. Dlatego napięcie, od którego zaczyna się wybór, jest napięciem nominalnym, a wynik można sprawdzić z powrotem.</p>
+  <p><b>Wybór deterministyczny.</b> Cała matryca, ewentualnie obcięta do skali instrumentu. Albo najmniejsze zestawy dźwięków, które zachowują dokładnie to napięcie (<span style="font-family:var(--mono)">tension-key-sets</span>): dla każdej niższej matrycy zestaw musi zawierać choć jeden dźwięk, którego w niej nie ma. Zestawy można zawęzić do skali instrumentu, rozpiętości i największego skoku głosu, a potem uszeregować według najmniejszego ruchu głosów, najmniejszej rozpiętości albo odległości od środka rejestru i wziąć pierwszy. Przykład: napięcie 60 w skali G2–A5 ma matrycę C3 G3 C4 G4 C5 D5 G5 i sześć najmniejszych zestawów: C3–G3, C3–D5, G3–C4, G3–C5, C4–D5 i C5–D5.</p>
+  <p><b>Wybór losowy z wagami.</b> Krzywa Gaussa po rejestrze: dźwięki bliżej wybranego środka mają większą szansę, a szerokość krzywej (σ) decyduje, jak daleko sięga akord. Dźwięki spoza pasa środek ± σ są odrzucane, a nie przenoszone o oktawę, bo przeniesienie zmieniłoby napięcie. Dźwięki losuje się bez powtórzeń. Zamiast krzywej Gaussa można użyć wag z trójkąta Pascala albo własnej listy wag. Przy bardzo małej σ wybór staje się deterministyczny: zawsze dźwięki najbliższe środka.</p>
+  <p><b>Losowanie samego napięcia.</b> W Alfabecie napięcie akordu też jest wybierane: najpierw biegun litery (wagi 1 i 0,7), potem wartość w oknie biegun ± kilka kroków, równomiernie albo krzywą Gaussa wokół bieguna. Położenie w oknie można też podać wprost; wtedy wybór jest deterministyczny.</p>
+
+  <div class="calc">
+    <h3>Matryca napięcia i wybór dźwięków</h3>
+    <form id="mform">
+      <label for="min" class="muted" style="flex-basis:100%;font-size:.92rem">Napięcie (0–285), ile dźwięków i środek krzywej Gaussa (σ = oktawa)</label>
+      <input id="min" type="number" min="0" max="285" value="215" style="flex:0 1 110px">
+      <input id="mn" type="number" min="1" max="24" value="5" style="flex:0 1 90px" aria-label="ile dźwięków">
+      <input id="mc" value="C3" style="flex:0 1 110px" aria-label="środek krzywej">
+      <button type="submit">Losuj</button>
+    </form>
+    <div id="mout" aria-live="polite"></div>
+  </div>
 </section>
 
 <section id="filmy">
@@ -350,6 +370,27 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
     EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
   calc();
+
+  // matryca napiecia i losowanie krzywa Gaussa (jak gauss-pick-pitches, band 1)
+  const matrixOf = tt => { const F = 108 - tt, r = []; for (let x = 21; x <= 108; x++) if (x >= F && inS(x - F)) r.push(x); return r; };
+  const gaussPick = (items, k, c, s) => { items = items.slice(); const out = [], s2 = 2 * s * s;
+    for (let r = 0; r < k && items.length; r++) { const d = items.map(m => (m - c) ** 2), dm = Math.min(...d), w = d.map(v => Math.exp(-(v - dm) / s2)), tot = w.reduce((a, b) => a + b, 0);
+      let u = Math.random() * tot, i = 0; while (i < w.length - 1 && (u -= w[i]) >= 0) i++; out.push(items.splice(i, 1)[0]); }
+    return out.sort((a, b) => a - b); };
+  const mout = document.getElementById("mout");
+  function mcalc() {
+    const tt = Math.max(0, Math.min(285, parseInt(document.getElementById("min").value, 10) || 0));
+    const k = Math.max(1, Math.min(24, parseInt(document.getElementById("mn").value, 10) || 1));
+    let c; try { c = parse(document.getElementById("mc").value)[0]; } catch (e) { mout.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
+    const M = matrixOf(tt), band = M.filter(x => Math.abs(x - c) <= 12), pool = band.length ? band : [M.reduce((a, b) => Math.abs(b - c) < Math.abs(a - c) ? b : a)];
+    const ch = gaussPick(pool, k, c, 12), real = tension(ch);
+    const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
+    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin-bottom:6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)}</div>
+      <div style="display:grid;gap:4px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div>
+      <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · napięcie wyniku <b style="color:var(--gold)">${real}</b>${real === tt ? " (równe nominalnemu)" : ` (nominalne ${tt})`}</p>`;
+  }
+  document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(); });
+  mcalc();
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => drawSys());
 })();
 </script>
