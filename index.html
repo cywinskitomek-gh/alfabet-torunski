@@ -173,8 +173,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">1. Szkielet z oktaw i duodecym</h3>
   <p>Od punktu wyjścia dokładamy oktawę (12 półtonów) i duodecymę, czyli oktawę z kwintą (19 półtonów), a potem to samo od każdego nowo dodanego dźwięku. Powstają odległości 0, 12, 19, 24, 31, 36, 38, 43, 48, 50, 55, 57, 60… czyli wszystkie, które da się zapisać jako 12·a + 19·b. Od 198 półtonów wzwyż szkielet wypełnia już każdy półton: 197 to największa odległość, której nie da się złożyć z oktaw i duodecym.</p>
   <p>Dlaczego tylko te dwa interwały: oktawa (2. harmoniczna) jest w stroju równomiernym czysta, a duodecyma (3. harmoniczna) jest od czystej węższa o 1,955 centa, czyli o 1/12 komatu pitagorejskiego, i mieści się w tolerancji 2 centów. Tercja wielka z 5. harmonicznej odbiega o 13,7 centa i do szkieletu nie wchodzi.</p>
-  <p>Oktawy w stroju równomiernym są czyste, więc niczego nie odstrajają: dźwięk i jego oktawy to wciąż napięcie samego dźwięku. Odstrojenie pojawia się dopiero z duodecymą i rośnie z każdą następną. Każdy dźwięk w odległości 12·a + 19·b od fundamentu potrzebuje dokładnie b duodecym (oktawy niczego nie zmieniają), a liczbę b wyznacza sam interwał w obrębie oktawy:</p>
-  <div class="tbl"><table style="min-width:520px"><thead><tr><th>interwał od fundamentu (mod oktawa)</th><th>duodecymy b</th><th>odstrojenie</th></tr></thead><tbody>
+  <p>Oktawy w stroju równomiernym są czyste, więc niczego nie odstrajają: dźwięk i jego oktawy to wciąż napięcie samego dźwięku. Odstrojenie pojawia się dopiero z duodecymą i rośnie z każdą następną. Każdy dźwięk w odległości 12·a + 19·b od fundamentu potrzebuje dokładnie b duodecym (oktawy niczego nie zmieniają). Liczbę b wyznacza położenie dźwięku nad fundamentem w obrębie oktawy. To nie jest napięcie interwału: fundament leży zwykle wiele oktaw niżej, a tabela mówi tylko, jak daleko w łańcuchu kwint jest dany dźwięk od fundamentu.</p>
+  <div class="tbl"><table style="min-width:520px"><thead><tr><th>dźwięk nad fundamentem (z dowolną liczbą oktaw)</th><th>duodecymy b</th><th>odstrojenie</th></tr></thead><tbody>
     <tr><td>pryma / oktawa</td><td>0</td><td>0 ct</td></tr>
     <tr><td>kwinta</td><td>1</td><td>2,0 ct</td></tr>
     <tr><td>sekunda wielka</td><td>2</td><td>3,9 ct</td></tr>
@@ -189,6 +189,22 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <tr><td>kwarta</td><td>11</td><td>21,5 ct</td></tr>
   </tbody></table></div>
   <p style="margin-top:14px">Każda duodecyma to 19 półtonów, więc dźwięk wymagający b duodecym musi leżeć co najmniej 19·b półtonów nad fundamentem. Im więcej duodecym, tym niżej musi zejść fundament i tym wyższe napięcie. Stąd w oktawie C3–B3 nowy dźwięk pojawia się co 19 kroków napięcia: każdy kolejny to jedna duodecyma więcej.</p>
+  <p>Napięcie samego interwału, czyli dwudźwięku, zależy od odległości jego dwóch dźwięków w łańcuchu kwint. Dla dwudźwięków z dolnym dźwiękiem C3:</p>
+  <div class="tbl"><table style="min-width:520px"><thead><tr><th>dwudźwięk</th><th>napięcie</th><th>kwint w łańcuchu</th></tr></thead><tbody>
+    <tr><td>C3–C4 oktawa</td><td>48</td><td>0</td></tr>
+    <tr><td>C3–G3 kwinta</td><td>60</td><td>1</td></tr>
+    <tr><td>C3–F3 kwarta</td><td>67</td><td>1</td></tr>
+    <tr><td>C3–D3 sekunda wielka</td><td>84</td><td>2</td></tr>
+    <tr><td>C3–Bb3 septyma mała</td><td>86</td><td>2</td></tr>
+    <tr><td>C3–A3 seksta wielka</td><td>96</td><td>3</td></tr>
+    <tr><td>C3–Eb3 tercja mała</td><td>105</td><td>3</td></tr>
+    <tr><td>C3–E3 tercja wielka</td><td>120</td><td>4</td></tr>
+    <tr><td>C3–Ab3 seksta mała</td><td>124</td><td>4</td></tr>
+    <tr><td>C3–B3 septyma wielka</td><td>132</td><td>5</td></tr>
+    <tr><td>C3–C#3 sekunda mała</td><td>143</td><td>5</td></tr>
+    <tr><td>C3–F#3 tryton</td><td>156</td><td>6</td></tr>
+  </tbody></table></div>
+  <p style="margin-top:14px">Kolejność wyznacza liczba kwint między dźwiękami: kwarta jest tuż za kwintą, a tryton, najdalej w łańcuchu, na końcu. Interwały o tej samej liczbie kwint (np. kwinta i kwarta, tercja wielka i seksta mała) różnią się o kilka kroków, bo w jednym duodecymy wymaga górny dźwięk, w drugim dolny. To pitagorejska skala konsonansu: tercja mała (3 kwinty) jest w niej czystsza od wielkiej (4 kwinty). Tercje naturalne (5. harmoniczna) przy tolerancji 2 centów nie biorą udziału. Wyższe położenie tego samego dwudźwięku obniża napięcie, bo liczy się ono od najwyższego dźwięku skali (108 − fundament).</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">2. Matryca w skali fortepianu</h3>
   <p>Punkt wyjścia szkieletu stawiamy na najwyższym dźwięku fortepianu (MIDI 108). W skali 21–108 mieści się wtedy tylko ten jeden dźwięk: to napięcie 0. Każdy kolejny krok przesuwa cały szkielet o półton w dół. Przy napięciu 12 pojawia się pierwszy dwudźwięk (oktawa 96–108), przy 19 trzeci dźwięk. Przy 285 matryca wypełnia całą klawiaturę: 87 półtonów skali fortepianu plus 198 półtonów do pełnego szkieletu. Dla innej skali maksimum jest inne, np. dla smyczków (MIDI 24–93) 267.</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">3. Napięcie dowolnego współbrzmienia</h3>
