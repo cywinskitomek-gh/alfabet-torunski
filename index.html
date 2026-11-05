@@ -54,11 +54,13 @@ p{max-width:42rem;margin:0 0 14px}
 .btn:hover{border-color:var(--gold)}
 .video{position:relative;width:100%;max-width:860px;aspect-ratio:16/9;margin:8px 0 22px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.picker{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin:6px 0 18px}
-@media (max-width:760px){.picker{grid-template-columns:repeat(6,1fr)}}
-.picker button{font-family:var(--display);font-weight:700;font-size:1.25rem;padding:.3em 0;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
-.picker button[aria-pressed="true"]{border-color:currentColor;outline:1px solid currentColor}
-.picker button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sys{align-items:start;margin-top:10px}
+.sys .wheel{max-width:560px}
+.sys .card{grid-template-columns:1fr}
+.sys .card .head{display:flex;align-items:center;gap:22px}
+#swheel .lt{cursor:pointer;outline:none}
+#swheel .lt:focus-visible circle{stroke:var(--gold);stroke-width:3}
+#swheel text{font-family:var(--display)}
 .card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
 @media (max-width:620px){.card{grid-template-columns:1fr}}
 .card .big{font-family:var(--display);font-weight:700;font-size:6rem;line-height:.9;min-width:1.1em;text-align:center}
@@ -128,9 +130,11 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
 <section id="system">
   <h2>System liter</h2>
-  <p>Wszystkie elementy cyklu wynikają z jednego modelu: litera wyznacza obszar harmonii, parę kolorów i tablicę barw (LUT) dla obrazu. Wybierz literę:</p>
-  <div class="picker" id="picker" role="group" aria-label="Wybór litery"></div>
-  <div class="card" id="card" aria-live="polite"></div>
+  <p>Wszystkie elementy cyklu wynikają z jednego modelu: litera wyznacza obszar harmonii, parę kolorów i tablicę barw (LUT) dla obrazu. Kliknij literę na kole:</p>
+  <div class="cols sys">
+    <svg class="wheel" id="swheel" viewBox="-40 -10 600 540" role="group" aria-label="Koło napięcia 113–244 – wybór litery"></svg>
+    <div class="card" id="card" aria-live="polite"></div>
+  </div>
 
   <ol class="chain">
     <li><div><h3>Kwinta o 2 centy</h3><p>Kwinta temperowana różni się od czystej o niecałe 2 centy. Przy tej tolerancji współbrzmią ze sobą tylko oktawy i duodecymy, więc harmonia opiera się na liczbach 2 i 3: jest pitagorejska, choć zapisana w zwykłym stroju równomiernie temperowanym.</p><p class="num">tolerancja 2 centy · 3 harmoniczne</p></div></li>
@@ -226,13 +230,51 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const opCol = k => hsv((hue(k) + 180) % 360, .72, .82);
   const scale = m => m === 5 ? "pentatonika" : m === 7 ? "diatonika" : "";
   const label = c => ({L: "L / Ł", Z: "Z / Ż"})[c] || c;
-  const picker = document.getElementById("picker"), card = document.getElementById("card");
+  const card = document.getElementById("card"), sw = document.getElementById("swheel");
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[ch]);
+  // interaktywne kolo: pierscien barw napiecia, kamienie milowe, igla wybranej litery, litery do klikania
+  const C = 260, R1 = 214, R2 = 236, RL = 186;
+  const sel = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); (parent || sw).append(e); return e; };
+  const PX = (t, R) => C + R * Math.cos(ang(t)), PY = (t, R) => C + R * Math.sin(ang(t));
+  let cur = 0;
+  function drawSys() {
+    sw.textContent = "";
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
+    const mut = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+    const bg2 = getComputedStyle(document.documentElement).getPropertyValue("--bg2").trim();
+    for (let t = lo; t < lo + n; t++)
+      sel("path", {d: `M ${PX(t - .5, (R1 + R2) / 2)} ${PY(t - .5, (R1 + R2) / 2)} A ${(R1 + R2) / 2} ${(R1 + R2) / 2} 0 0 1 ${PX(t + .55, (R1 + R2) / 2)} ${PY(t + .55, (R1 + R2) / 2)}`,
+        stroke: hsv(tHue(t), .72, .82), "stroke-width": R2 - R1, fill: "none"});
+    for (const [p, v] of LAND) {
+      if (v < lo || v > lo + n - 1) continue;
+      sel("line", {x1: PX(v, R2 + 3), y1: PY(v, R2 + 3), x2: PX(v, R2 + 13), y2: PY(v, R2 + 13), stroke: mut, "stroke-width": 1.2});
+      const tt = sel("text", {x: PX(v, R2 + 27), y: PY(v, R2 + 27), fill: mut, "font-size": 12, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle", "dominant-baseline": "central"});
+      tt.textContent = `${p} ${v}`;
+    }
+    sel("circle", {cx: C, cy: C, r: RL - 26, fill: "none", stroke: getComputedStyle(document.documentElement).getPropertyValue("--line").trim()});
+    const k = cur, g = grot(k), o = grot(opp(k));
+    sel("line", {x1: C, y1: C, x2: PX(o, R1 - 4), y2: PY(o, R1 - 4), stroke: opCol(k), "stroke-width": 4, "stroke-linecap": "round", "stroke-opacity": .9});
+    sel("line", {x1: C, y1: C, x2: PX(g, R1 - 4), y2: PY(g, R1 - 4), stroke: col(k), "stroke-width": 6, "stroke-linecap": "round"});
+    sel("circle", {cx: C, cy: C, r: 6, fill: ink});
+    [...L].forEach((c, i) => {
+      const on = i === k, op = i === opp(k), x = PX(grot(i), RL), y = PY(grot(i), RL);
+      const gr = sel("g", {class: "lt", tabindex: 0, role: "button", "aria-pressed": on, "aria-label": `Litera ${label(c)}, napięcie ${grot(i)}`});
+      sel("circle", {cx: x, cy: y, r: on ? 17 : 13.5, fill: on ? col(i) : op ? opCol(k) : bg2, stroke: col(i), "stroke-width": on ? 0 : 2}, gr);
+      const t = sel("text", {x, y, fill: on || op ? "#fff" : col(i), "font-size": on ? 20 : 16, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central"}, gr);
+      t.textContent = c;
+      gr.addEventListener("click", () => show(i));
+      gr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(i); }
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); show((i + (e.key === "ArrowRight" ? 1 : 21)) % 22); sw.querySelectorAll(".lt")[cur].focus(); } });
+    });
+    const ct = sel("text", {x: C, y: C + 44, fill: mut, "font-size": 14, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle"});
+    ct.textContent = `${g} · ${o}`;
+  }
   function show(k) {
+    cur = k; drawSys();
     const c = L[k], o = opp(k), pcs = pcsAt(grot(k)), pl = P[c];
-    [...picker.children].forEach((b, i) => b.setAttribute("aria-pressed", i === k));
-    card.innerHTML = `<div><div class="big" style="color:${col(k)}">${c}</div>
-      <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></div>
+    card.innerHTML = `<div class="head"><div class="big" style="color:${col(k)}">${c}</div>
+      <div><div class="muted" style="font-size:.95rem">igła ${label(c)} ↔ ${label(L[o])}</div>
+      <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></div></div>
       <dl>
         <dt>grot (biegun 1)</dt><dd><b>${grot(k)}</b> · barwa ${hue(k).toFixed(1)}°</dd>
         <dt>biegun 2</dt><dd><b>${grot(o)}</b> · grot litery ${L[o]} · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
@@ -241,14 +283,11 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
         <dt>miejsca</dt><dd>${pl ? pl.map(esc).join(", ") : '<span class="muted">w przygotowaniu</span>'}</dd>
       </dl>`;
   }
-  [...L].forEach((c, k) => {
-    const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.style.color = col(k);
-    b.setAttribute("aria-label", "Litera " + label(c)); b.addEventListener("click", () => show(k)); picker.append(b);
-  });
   document.getElementById("ltable").innerHTML = `<thead><tr><th>Litera</th><th>Grot</th><th>Biegun 2</th><th>Naprzeciw</th><th>Dźwięki</th><th>Miejsca</th></tr></thead><tbody>` +
     [...L].map((c, k) => { const m = pcsAt(grot(k)).length;
       return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}</td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
   show(0);
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => drawSys());
 })();
 </script>
 </body>
