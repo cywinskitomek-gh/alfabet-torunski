@@ -57,7 +57,8 @@ p{max-width:42rem;margin:0 0 14px}
 .sys{align-items:start;margin-top:10px}
 .sys .wheel{max-width:560px}
 .sys .card{grid-template-columns:1fr}
-.sys .card .head{display:flex;align-items:center;gap:22px}
+.sys .card .big{text-align:left;min-width:0;margin-bottom:6px}
+.card dd.top{align-self:center;margin-bottom:6px}
 #swheel .lt{cursor:pointer;outline:none}
 #swheel .lt:focus-visible circle{stroke:var(--gold);stroke-width:3}
 #swheel text{font-family:var(--display)}
@@ -252,11 +253,10 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   function show(k) {
     cur = k; drawSys();
     const c = L[k], o = opp(k), pcs = pcsAt(grot(k)), pl = P[c];
-    card.innerHTML = `<div class="head"><div class="big" style="color:${col(k)}">${c}</div>
-      <div><div class="muted" style="font-size:.95rem">igła ${label(c)} ↔ ${label(L[o])}</div>
-      </div></div>
-      <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div>
-      <dl>
+    card.innerHTML = `<dl>
+        <dt class="big" style="color:${col(k)}">${c}</dt>
+        <dd class="top"><div class="muted" style="font-size:.95rem;margin-bottom:8px">igła ${label(c)} ↔ ${label(L[o])}</div>
+          <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></dd>
         <dt>grot (biegun 1)</dt><dd><b>${grot(k)}</b> · barwa ${hue(k).toFixed(1)}°</dd>
         <dt>biegun 2</dt><dd><b>${grot(o)}</b> · grot litery ${L[o]} · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
         <dt>dźwięki oktawy</dt><dd><div class="pcs">${pcs.map((p, i) => `<span class="${i === pcs.length - 1 ? "new" : ""}">${p}</span>`).join("")}</div>
