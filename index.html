@@ -393,17 +393,19 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}<div class="muted" style="font-family:var(--mono);font-size:.78rem">${pcsAt(grot(k)).join(" ")}</div></td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
   show(0);
 
-  // dzwiek: fala trojkatna jak w Szkicowniku nut; arpeggio w gore, potem akord; calosc ponizej 2 s
+  // dzwiek: fala trojkatna jak w Szkicowniku nut; arpeggio w gore, kazdy dzwiek jak w fortepianie:
+  // szybki atak, bez sustainu, wybrzmiewanie wykladnicze (ok. 2 s)
   let actx = null;
   function play(ms) {
     if (!ms || !ms.length) return;
     try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
     if (actx.state === "suspended") actx.resume();
-    const n = ms.length, now = actx.currentTime + 0.03, step = Math.min(0.12, 0.6 / n), end = now + n * step + 1.2, g0 = 0.22 / Math.sqrt(n);
+    const n = ms.length, now = actx.currentTime + 0.03, step = Math.min(0.12, 0.6 / n), g0 = 0.3 / Math.sqrt(n), tau = 0.45, len = 2.2;
     ms.forEach((m, i) => { const o = actx.createOscillator(), g = actx.createGain(), t0 = now + i * step;
       o.type = "triangle"; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
-      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(g0, t0 + 0.01); g.gain.setValueAtTime(g0, end - 0.3); g.gain.linearRampToValueAtTime(0, end);
-      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(end + 0.05); });
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(g0, t0 + 0.006);
+      g.gain.setTargetAtTime(0, t0 + 0.006, tau); g.gain.setValueAtTime(g0 * Math.exp(-(len - 0.106) / tau), t0 + len - 0.1); g.gain.linearRampToValueAtTime(0, t0 + len);
+      o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + len + 0.05); });
   }
 
   // kalkulator napiecia
