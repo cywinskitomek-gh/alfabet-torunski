@@ -109,7 +109,7 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .w.on{background:#e8c66a;color:#1b1d22}
 .kbin .b.on{background:#c9a23e;color:#111}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
-.cres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:22px;align-items:start}
+.cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
 @media (max-width:760px){.cres{grid-template-columns:1fr}}
 .cwheel{width:100%;max-width:300px;display:block}
 .spiral{font-size:.9rem;color:var(--muted);margin:8px 0 0}
@@ -510,10 +510,12 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const tt = lo + (((t - lo) % n) + n) % n, turns = Math.round((t - tt) / n);
     const spiral = turns === 0 ? `Napięcie ${t} leży na kole liter (113–244): najbliższa litera ${label(L[k])}, ${off === 0 ? "dokładnie na jej grocie" : `${off > 0 ? "+" + off : off} od jej grotu`}.`
       : `Napięcie ${t} leży poza kołem liter (113–244). Koło ma 132 punkty i zawija się jak spirala: co 132 kroki napięcie wraca w to samo miejsce koła, o obrót ${turns < 0 ? "niżej" : "wyżej"}. ${t} ${turns < 0 ? "+" : "−"} ${Math.abs(turns) === 1 ? "132" : Math.abs(turns) + "·132"} = ${tt}, czyli położenie litery ${label(L[k])} ${off > 0 ? "+" + off : off}${Math.abs(turns) > 1 ? ` (${Math.abs(turns)} obroty ${turns < 0 ? "niżej" : "wyżej"})` : ""}.`;
-    out.innerHTML = `<div class="cres"><div style="min-width:0"><div class="res"><div class="t">${t}</div>
+    out.innerHTML = `<div class="cres">
+      <div><svg class="cwheel" id="cwheel" viewBox="-6 -6 312 312" role="img" aria-label="Położenie napięcia ${t} na kole liter"></svg><p class="spiral">${spiral}</p></div>
+      <div style="min-width:0"><div class="res"><div class="t">${t}</div>
       <div><div>napięcie ${esc(ch.map(nm).join(" "))}</div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
       <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div></div>
-      <div><svg class="cwheel" id="cwheel" viewBox="-6 -6 312 312" role="img" aria-label="Położenie napięcia ${t} na kole liter"></svg><p class="spiral">${spiral}</p></div></div>`;
+</div>`;
     miniWheel(document.getElementById("cwheel"), t);
   }
   document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(true); });
