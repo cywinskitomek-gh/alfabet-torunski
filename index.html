@@ -100,6 +100,20 @@ p{max-width:42rem;margin:0 0 14px}
 .res td,.res th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
 .res th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
 .err{color:#e8806e}
+.calc,.calc>*{min-width:0}
+.kb{max-width:100%;position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 6px 4px;-webkit-overflow-scrolling:touch}
+.kbin{position:relative;height:112px}
+.kbin button{position:absolute;top:0;padding:0;border-radius:0 0 5px 5px;cursor:pointer;font:600 10px var(--mono);display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
+.kbin .w{height:110px;background:#ece9e2;border:1px solid #9a968e;color:#55524c;z-index:1}
+.kbin .b{height:68px;background:#22252b;border:1px solid #000;color:#aaa;z-index:2}
+.kbin .w.on{background:#e8c66a;color:#1b1d22}
+.kbin .b.on{background:#c9a23e;color:#111}
+.kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+.cres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:22px;align-items:start}
+@media (max-width:760px){.cres{grid-template-columns:1fr}}
+.cwheel{width:100%;max-width:300px;display:block}
+.spiral{font-size:.9rem;color:var(--muted);margin:8px 0 0}
+@media (max-width:520px){.res{grid-template-columns:1fr}}
 .notation{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:12px 16px;margin:4px 0 22px;font-size:.95rem;max-width:42rem}
 .notation p{margin:0 0 6px}.notation p:last-child{margin:0}
 details{margin-top:30px}
@@ -238,8 +252,13 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       <input id="tin" value="C3 E3 G3" autocomplete="off" spellcheck="false" style="width:100%"></div>
       <button type="submit">Oblicz</button>
       <button type="button" class="play" data-play="c">▶ Odtwórz</button>
+      <button type="button" id="tclear">Wyczyść</button>
     </form>
-    <div class="presets" id="presets"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
+      <div class="field" style="flex:1 1 100%;min-width:0"><label id="kblab">Klawiatura: klawisz dodaje dźwięk, ponowne kliknięcie go usuwa</label>
+        <div class="kb" id="kb" aria-labelledby="kblab"><div class="kbin" id="kbin"></div></div></div>
+      <div class="field" style="flex:0 1 240px"><label for="kbw">Szerokość klawiszy</label><input id="kbw" type="range" min="14" max="44" value="22" style="padding:0"></div>
+    </div>
     <div id="tout" aria-live="polite"></div>
   </div>
 
@@ -338,6 +357,39 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const sel = (tag, a, parent) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); (parent || sw).append(e); return e; };
   const PX = (t, R) => C + R * Math.cos(ang(t)), PY = (t, R) => C + R * Math.sin(ang(t));
   let cur = 0;
+  // subtelne, przyciemnione kolo barw zgodne z kolem napiecia (barwa w danym kierunku = barwa napiecia)
+  function disc(svg, cx, r) {
+    const A = (t, R) => [cx + R * Math.cos(ang(t)), cx + R * Math.sin(ang(t))];
+    for (let t = lo; t < lo + n; t++) { const [x0, y0] = A(t - .5, r), [x1, y1] = A(t + .6, r);
+      const e = document.createElementNS(NS, "path"); e.setAttribute("d", `M ${cx} ${cx} L ${x0} ${y0} A ${r} ${r} 0 0 1 ${x1} ${y1} Z`);
+      e.setAttribute("fill", hsv(tHue(t), .72, .82)); e.setAttribute("fill-opacity", ".13"); svg.append(e); }
+  }
+  // male kolo w kalkulatorze: polozenie obliczonego napiecia, wycinek od grotu najblizszej litery
+  function miniWheel(svg, t) {
+    svg.textContent = "";
+    const cx = 150, Ra = 128, Rb = 142, Rl = 112, cs = getComputedStyle(document.documentElement);
+    const ink = cs.getPropertyValue("--ink").trim(), mut = cs.getPropertyValue("--muted").trim(), bg = cs.getPropertyValue("--bg").trim();
+    const A = (u, R) => [cx + R * Math.cos(ang(u)), cx + R * Math.sin(ang(u))];
+    const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const q in a) e.setAttribute(q, a[q]); svg.append(e); return e; };
+    const Rm = (Ra + Rb) / 2;
+    for (let u = lo; u < lo + n; u++) { const [x0, y0] = A(u - .5, Rm), [x1, y1] = A(u + .55, Rm);
+      mk("path", {d: `M ${x0} ${y0} A ${Rm} ${Rm} 0 0 1 ${x1} ${y1}`, stroke: hsv(tHue(u), .72, .82), "stroke-width": Rb - Ra, fill: "none"}); }
+    disc(svg, cx, Rl - 14);
+    [...L].forEach((c, i) => { const [x, y] = A(grot(i), Rl); const e = mk("text", {x, y, fill: col(i), "font-size": 12, "font-weight": 700, "text-anchor": "middle", "dominant-baseline": "central", "font-family": "Bricolage Grotesque, sans-serif"}); e.textContent = c; });
+    const tt = lo + (((t - lo) % n) + n) % n, [k, off] = letterOf(t), g = grot(k);
+    // wycinek: od grotu litery do polozenia napiecia, na pierscieniu
+    const a0 = Math.min(0, off), a1 = Math.max(0, off);
+    const [s0x, s0y] = A(g + a0 - .5, Rb + 4), [s1x, s1y] = A(g + a1 + .5, Rb + 4), [s2x, s2y] = A(g + a1 + .5, Ra - 4), [s3x, s3y] = A(g + a0 - .5, Ra - 4);
+    mk("path", {d: `M ${s0x} ${s0y} A ${Rb + 4} ${Rb + 4} 0 0 1 ${s1x} ${s1y} L ${s2x} ${s2y} A ${Ra - 4} ${Ra - 4} 0 0 0 ${s3x} ${s3y} Z`, fill: "none", stroke: ink, "stroke-width": 2});
+    const [gx, gy] = A(g, Rl - 14);
+    mk("line", {x1: cx, y1: cx, x2: gx, y2: gy, stroke: col(k), "stroke-width": 1.5, "stroke-dasharray": "3 3"});
+    const [px, py] = A(tt, Ra - 6);
+    mk("line", {x1: cx, y1: cx, x2: px, y2: py, stroke: hsv(tHue(tt), .72, .82), "stroke-width": 3});
+    mk("circle", {cx: px, cy: py, r: 5, fill: hsv(tHue(tt), .72, .82), stroke: bg, "stroke-width": 1.5});
+    mk("circle", {cx, cy: cx, r: 3.5, fill: ink});
+    const lab = mk("text", {x: cx, y: cx + 30, fill: mut, "font-size": 12, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle", "paint-order": "stroke", stroke: bg, "stroke-width": 4});
+    lab.textContent = tt === t ? `${t}` : `${t} → ${tt}`;
+  }
   function drawSys() {
     sw.textContent = "";
     const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim();
@@ -352,6 +404,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       const tt = sel("text", {x: PX(v, R2 + 27), y: PY(v, R2 + 27), fill: mut, "font-size": 12, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle", "dominant-baseline": "central"});
       tt.textContent = `${p} ${v}`;
     }
+    disc(sw, C, RL - 26);
     sel("circle", {cx: C, cy: C, r: RL - 26, fill: "none", stroke: getComputedStyle(document.documentElement).getPropertyValue("--line").trim()});
     const k = cur, g = grot(k), o = grot(opp(k)), RN = RL - 34;
     // igla-strzala: grot przy literze (biegun 1), lotka (taki sam trojkat jak grot) przy biegunie 2, jednakowa grubosc, wewnatrz kola
@@ -448,22 +501,56 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   function calc(sound) {
     let ch;
     try { ch = [...new Set(parse(tin.value))].sort((a, b) => a - b); } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
-    if (!ch.length) { out.innerHTML = '<p class="err">Wpisz co najmniej jeden dźwięk.</p>'; return; }
+    markKeys(ch);
+    if (!ch.length) { out.innerHTML = '<p class="muted">Kliknij klawisze albo wpisz dźwięki.</p>'; return; }
     const bad = ch.filter(x => x < 21 || x > 108);
     if (bad.length) { out.innerHTML = `<p class="err">Poza skalą fortepianu (A-1–C7, MIDI 21–108): ${bad.map(nm).join(", ")}</p>`; return; }
     const t = tension(ch), F = 108 - t, [k, off] = letterOf(t);
     lastCh = ch; if (sound) play(ch);
-    out.innerHTML = `<div class="res"><div class="t">${t}</div>
+    const tt = lo + (((t - lo) % n) + n) % n, turns = Math.round((t - tt) / n);
+    const spiral = turns === 0 ? `Napięcie ${t} leży na kole liter (113–244): najbliższa litera ${label(L[k])}, ${off === 0 ? "dokładnie na jej grocie" : `${off > 0 ? "+" + off : off} od jej grotu`}.`
+      : `Napięcie ${t} leży poza kołem liter (113–244). Koło ma 132 punkty i zawija się jak spirala: co 132 kroki napięcie wraca w to samo miejsce koła, o obrót ${turns < 0 ? "niżej" : "wyżej"}. ${t} ${turns < 0 ? "+" : "−"} ${Math.abs(turns) === 1 ? "132" : Math.abs(turns) + "·132"} = ${tt}, czyli położenie litery ${label(L[k])} ${off > 0 ? "+" + off : off}${Math.abs(turns) > 1 ? ` (${Math.abs(turns)} obroty ${turns < 0 ? "niżej" : "wyżej"})` : ""}.`;
+    out.innerHTML = `<div class="cres"><div style="min-width:0"><div class="res"><div class="t">${t}</div>
       <div><div>napięcie ${esc(ch.map(nm).join(" "))}</div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
-      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div></div>
+      <div><svg class="cwheel" id="cwheel" viewBox="-6 -6 312 312" role="img" aria-label="Położenie napięcia ${t} na kole liter"></svg><p class="spiral">${spiral}</p></div></div>`;
+    miniWheel(document.getElementById("cwheel"), t);
   }
   document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(true); });
   document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (b) play(b.dataset.play === "c" ? lastCh : lastM); });
   const EX = [["D3","pojedynczy dźwięk"],["C3 C4","oktawa"],["C3 G3","kwinta"],["C3 E3 G3","trójdźwięk durowy"],["C3 Eb3 G3","trójdźwięk molowy"],["G2 B2 D3 F3","septymowy G7"],["C3 C#3","półton"],["C3 D3 E3 F3 G3 A3 B3","skala C-dur"]];
-  const pr = document.getElementById("presets");
-  EX.forEach(([s]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.addEventListener("click", () => { tin.value = s; calc(true); }); pr.append(b); });
   document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
     EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
+  // klawiatura fortepianu A-1..C7 (MIDI 21-108): klik = dodaj/usun dzwiek, gra go i od razu liczy napiecie
+  const kbin = document.getElementById("kbin"), kb = document.getElementById("kb"), kbw = document.getElementById("kbw");
+  const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
+  function buildKeys() {
+    const W = +kbw.value, centerFrac = kb.scrollWidth ? (kb.scrollLeft + kb.clientWidth / 2) / kb.scrollWidth : null;
+    kbin.textContent = ""; let wi = 0;
+    for (let m = 21; m <= 108; m++) {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.m = m;
+      b.setAttribute("aria-label", nm(m)); b.setAttribute("aria-pressed", "false");
+      if (isBlack(m)) { b.className = "b"; b.style.left = (wi * W - W * 0.32) + "px"; b.style.width = (W * 0.64) + "px"; }
+      else { b.className = "w"; b.style.left = (wi * W) + "px"; b.style.width = W + "px"; if (m % 12 === 0) b.textContent = nm(m); wi++; }
+      kbin.append(b);
+    }
+    kbin.style.width = (wi * W) + "px";
+    try { markKeys([...new Set(parse(tin.value))]); } catch (e) {}
+    if (centerFrac === null || !isFinite(centerFrac)) { const c3 = kbin.querySelector('[data-m="60"]'); kb.scrollLeft = c3.offsetLeft - kb.clientWidth / 2 + W / 2; }
+    else kb.scrollLeft = centerFrac * kb.scrollWidth - kb.clientWidth / 2;
+  }
+  function markKeys(ch) { const s = new Set(ch); kbin.querySelectorAll("button").forEach(b => { const on = s.has(+b.dataset.m); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
+  kbin.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const m = +b.dataset.m; let ch = [];
+    try { ch = [...new Set(parse(tin.value))]; } catch (err) { ch = []; }
+    if (ch.includes(m)) ch = ch.filter(x => x !== m); else { ch.push(m); play([m]); }
+    ch.sort((a, b2) => a - b2); tin.value = ch.map(nm).join(" "); calc(false);
+  });
+  kbw.addEventListener("input", buildKeys);
+  tin.addEventListener("input", () => { try { markKeys([...new Set(parse(tin.value))]); } catch (e) {} });
+  document.getElementById("tclear").addEventListener("click", () => { tin.value = ""; calc(false); tin.focus(); });
+  buildKeys();
   calc();
 
   // matryca napiecia i losowanie krzywa Gaussa (jak gauss-pick-pitches, band 1)
@@ -489,7 +576,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   mcalc();
-  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => drawSys());
+  matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
 </body>
