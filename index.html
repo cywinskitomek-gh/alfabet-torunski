@@ -259,7 +259,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <form id="mform">
       <div class="field" style="flex:0 1 130px"><label for="min">Napięcie (0–285)</label><input id="min" type="number" min="0" max="285" value="215"></div>
       <div class="field" style="flex:0 1 120px"><label for="mn">Ile dźwięków</label><input id="mn" type="number" min="1" max="24" value="5"></div>
-      <div class="field" style="flex:0 1 250px"><label for="mc">Środek krzywej Gaussa (σ = oktawa)</label><input id="mc" value="C3"></div>
+      <div class="field" style="flex:0 1 200px"><label for="mc">Środek krzywej Gaussa</label><input id="mc" value="C3"></div>
+      <div class="field" style="flex:0 1 200px"><label for="ms">σ w półtonach (12 = oktawa)</label><input id="ms" type="number" min="1" max="48" value="12"></div>
       <button type="submit">Losuj</button>
     </form>
     <div id="mout" aria-live="polite"></div>
@@ -474,11 +475,13 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const tt = Math.max(0, Math.min(285, parseInt(document.getElementById("min").value, 10) || 0));
     const k = Math.max(1, Math.min(24, parseInt(document.getElementById("mn").value, 10) || 1));
     let c; try { c = parse(document.getElementById("mc").value)[0]; } catch (e) { mout.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
-    const M = matrixOf(tt), band = M.filter(x => Math.abs(x - c) <= 12), pool = band.length ? band : [M.reduce((a, b) => Math.abs(b - c) < Math.abs(a - c) ? b : a)];
-    const ch = gaussPick(pool, k, c, 12), real = tension(ch);
+    if (c === undefined) { mout.innerHTML = '<p class="err">Wpisz środek krzywej, np. C3.</p>'; return; }
+    const s = Math.max(1, Math.min(48, parseInt(document.getElementById("ms").value, 10) || 12));
+    const M = matrixOf(tt), band = M.filter(x => Math.abs(x - c) <= s), pool = band.length ? band : [M.reduce((a, b) => Math.abs(b - c) < Math.abs(a - c) ? b : a)];
+    const ch = gaussPick(pool, k, c, s), real = tension(ch);
     lastM = ch; if (sound) play(ch);
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
-    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin-bottom:6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)}</div>
+    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin-bottom:6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
       <div style="display:grid;gap:4px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div>
       <p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span><button type="button" class="play" data-play="m">▶ Odtwórz</button></p>`;
   }
