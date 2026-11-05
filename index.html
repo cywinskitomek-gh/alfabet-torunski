@@ -109,7 +109,7 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .w.on{background:#e8c66a;color:#1b1d22}
 .kbin .b.on{background:#c9a23e;color:#111}
 .kbin .w.off{background:#6f6c66;border-color:#55524d;color:#3f3d39}
-.kbin .b.off{background:#3a3d44;border-color:#2a2c31;color:#666}
+.kbin .b.off{background:#6f6c66;border-color:#55524d;color:#3f3d39}
 #swheel .hit{fill:transparent;cursor:pointer}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
@@ -598,7 +598,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => { if (mM.includes(m)) play([m]); });
   // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
   for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
-  mcalc();
+  mcalc(false, false);
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
