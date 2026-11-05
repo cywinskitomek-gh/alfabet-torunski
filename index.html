@@ -408,7 +408,11 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3) * Math.exp(-i / (sr * 0.6)); }
     rev.buffer = ir;
     bus.connect(dry); dry.connect(actx.destination);
-    bus.connect(rev); rev.connect(wet); wet.connect(actx.destination);
+    // pogloss filtrowany: mniej dolu (gornoprzepustowy 450 Hz), wiecej gory (polka +4 dB od 3 kHz)
+    const hp = actx.createBiquadFilter(), hs = actx.createBiquadFilter();
+    hp.type = "highpass"; hp.frequency.value = 450; hp.Q.value = 0.6;
+    hs.type = "highshelf"; hs.frequency.value = 3000; hs.gain.value = 4;
+    bus.connect(hp); hp.connect(hs); hs.connect(rev); rev.connect(wet); wet.connect(actx.destination);
     return actx;
   }
   function play(ms) {
