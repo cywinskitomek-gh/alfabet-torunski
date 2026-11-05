@@ -499,6 +499,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   let lastCh = [], lastM = [];
   function calc(sound) {
     let ch;
+    lastCh = [];
     try { ch = [...new Set(parse(tin.value))].sort((a, b) => a - b); } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
     markKeys(ch);
     if (!ch.length) { out.innerHTML = '<p class="muted">Kliknij klawisze albo wpisz dźwięki.</p>'; return; }
