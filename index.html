@@ -76,6 +76,23 @@ p{max-width:42rem;margin:0 0 14px}
 .chain h3{font-family:var(--display);font-weight:500;font-size:1.2rem;margin:0 0 4px}
 .chain p{margin:0;font-size:1rem}
 .chain .num{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:6px}
+.steps{margin:6px 0 18px;padding-left:1.3em;max-width:42rem}
+.steps li{margin:0 0 8px}
+.calc{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:26px;display:grid;gap:14px}
+.calc h3{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
+.calc form{display:flex;flex-wrap:wrap;gap:10px}
+.calc input{flex:1 1 260px;min-width:0;font:1rem var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.calc input:focus-visible,.calc button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.calc button{font:500 1rem var(--body);padding:10px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
+.calc button:hover{border-color:var(--gold)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:.82rem var(--mono);padding:4px 10px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:baseline}
+.res .t{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1;color:var(--gold)}
+.res table{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
+.res td,.res th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
+.res th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.err{color:#e8806e}
 details{margin-top:30px}
 summary{cursor:pointer;font-weight:500}
 .tbl{overflow-x:auto;margin-top:14px}
@@ -135,10 +152,10 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
   <ol class="chain">
     <li><div><h3>Kwinta o 2 centy</h3><p>Kwinta temperowana różni się od czystej o niecałe 2 centy. Przy tej tolerancji współbrzmią ze sobą tylko oktawy i duodecymy, więc harmonia opiera się na liczbach 2 i 3: jest pitagorejska, choć zapisana w zwykłym stroju równomiernie temperowanym.</p><p class="num">tolerancja 2 centy · 3 harmoniczne</p></div></li>
-    <li><div><h3>Napięcie (tension)</h3><p>Dla każdego współbrzmienia szukany jest wirtualny fundament: najwyższy dźwięk, od którego wszystkie składniki leżą w odległościach oktaw i duodecym. Napięcie = 108 − fundament. Kwinta C3–G3 ma napięcie 60; im wyższe napięcie, tym gęstsze i ostrzejsze brzmienie.</p><p class="num">skala fortepianu 21–108 MIDI · maksimum 285</p></div></li>
-    <li><div><h3>Koło napięcia</h3><p>W oktawie razkreślnej co 19 kroków napięcia przybywa jeden dźwięk, w kolejności kwint w dół. Przy 113 pojawia się pierwsza pentatonika, przy 246 pełny klaster dwunastu dźwięków. Odcinek 113–244 zamknięto w koło 132 punktów.</p><p class="num">B 37 · E 56 · A 75 · D 94 · G 113 · C 132 · F 151 · Bb 170 · Eb 189 · Ab 208 · Db 227 · Gb 246</p></div></li>
+    <li><div><h3>Napięcie (tension)</h3><p>Każde współbrzmienie, od pojedynczego dźwięku po klaster, dostaje jedną liczbę: napięcie. Im wyższa liczba, tym bardziej dysonansowe brzmienie. Kwinta C3–G3 ma napięcie 60, trójdźwięk C3–E3–G3 120. <a href="#napiecie">Jak to się liczy</a>.</p><p class="num">skala fortepianu 21–108 MIDI · maksimum 285</p></div></li>
+    <li><div><h3>Koło napięcia</h3><p>W oktawie razkreślnej (C3–B3) co 19 kroków napięcia przybywa jeden dźwięk, w kolejności kwint w dół. Między tymi punktami zestaw dźwięków z każdym krokiem przesuwa się o półton w dół. Przy 113 pojawia się pierwsza pentatonika, przy 246 pełny klaster dwunastu dźwięków. Odcinek 113–244 zamknięto w koło 132 punktów.</p><p class="num">B 37 · E 56 · A 75 · D 94 · G 113 · C 132 · F 151 · Bb 170 · Eb 189 · Ab 208 · Db 227 · Gb 246</p></div></li>
     <li><div><h3>22 litery, 22 igły</h3><p>Litery stoją na kole co 6 kroków. Każda jest igłą kompasu: grot (główny biegun) na napięciu litery i słabszy biegun naprzeciw, 66 kroków dalej, dokładnie na grocie litery przeciwnej.</p><p class="num">A 113 ↔ L 179 · waga bieguna 1 i 0,7</p></div></li>
-    <li><div><h3>Harmonia gęstnieje z alfabetem</h3><p>Grot litery wyznacza, ile dźwięków oktawy jest do dyspozycji: A–D pięć (pentatonika), E–G sześć, H–J siedem (diatonika), K–M osiem, N–P dziewięć, R–T dziesięć, U–Z jedenaście. Klaster dwunastu dźwięków zostaje poza alfabetem.</p></div></li>
+    <li><div><h3>Harmonia gęstnieje z alfabetem</h3><p>Grot litery wyznacza, ile dźwięków oktawy jest do dyspozycji: A–D pięć (pentatonika), E–G sześć, H–J siedem (diatonika), K–M osiem, N–P dziewięć, R–T dziesięć, U–Z jedenaście. Klaster dwunastu dźwięków zostaje poza alfabetem. Sąsiednie litery jednej grupy leżą 6 kroków od siebie, więc ich skale są przesunięte o trytón: A (113) ma pentatonikę D E G A B, a B (119) tę samą pentatonikę na C# Eb F Ab Bb.</p></div></li>
     <li><div><h3>Kolor</h3><p>Barwy liter są rozłożone co 360°/22, od czerwieni A. Każda litera ma dwa kolory: swój i dopełniający (+180°), czyli kolor litery naprzeciw. To ta sama para co bieguny napięcia. Tablice LUT dla filmów (Rec.2020 HLG) wzmacniają oba kolory, mocniej kolor litery.</p><p class="num">nasycenie: kolor litery ×1,40 · dopełniający ×1,25 · pozostałe ×0,9</p></div></li>
     <li><div><h3>Muzyka i obraz</h3><p>Algorytmy w OpenMusic losują akordy wokół obu biegunów litery (krzywa Gaussa), dobierają dźwięki dla instrumentów i przekazują je do realizacji. Dźwięk miejsca można też przeanalizować z powrotem: napięcie jego współbrzmień wskazuje literę. Obraz dostaje kolorystykę litery w LUT-ach, czołówce i grafice.</p></div></li>
   </ol>
@@ -146,6 +163,41 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <details>
     <summary>Tabela 22 liter</summary>
     <div class="tbl"><table id="ltable"></table></div>
+  </details>
+</section>
+
+<section id="napiecie">
+  <h2>Jak liczone jest napięcie</h2>
+  <p>Model zakłada, że używamy wyłącznie dźwięków stroju równomiernie temperowanego, a każde współbrzmienie, bez względu na liczbę dźwięków, otrzymuje jedną liczbę.</p>
+  <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">1. Szkielet z oktaw i duodecym</h3>
+  <p>Od punktu wyjścia dokładamy oktawę (12 półtonów) i duodecymę, czyli oktawę z kwintą (19 półtonów), a potem to samo od każdego nowo dodanego dźwięku. Powstają odległości 0, 12, 19, 24, 31, 36, 38, 43, 48, 50, 55, 57, 60… czyli wszystkie, które da się zapisać jako 12·a + 19·b. Od 198 półtonów wzwyż szkielet wypełnia już każdy półton: 197 to największa odległość, której nie da się złożyć z oktaw i duodecym.</p>
+  <p>Dlaczego tylko te dwa interwały: oktawa (2. harmoniczna) jest w stroju równomiernym czysta, a duodecyma (3. harmoniczna) różni się od czystej o 1,955 centa, czyli mieści się w tolerancji 2 centów. Tercja wielka z 5. harmonicznej odbiega o 13,7 centa i do szkieletu nie wchodzi.</p>
+  <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">2. Matryca w skali fortepianu</h3>
+  <p>Punkt wyjścia szkieletu stawiamy na najwyższym dźwięku fortepianu (MIDI 108). W skali 21–108 mieści się wtedy tylko ten jeden dźwięk: to napięcie 0. Każdy kolejny krok przesuwa cały szkielet o półton w dół. Przy napięciu 12 pojawia się pierwszy dwudźwięk (oktawa 96–108), przy 19 trzeci dźwięk. Przy 285 matryca wypełnia całą klawiaturę: 87 półtonów skali fortepianu plus 198 półtonów do pełnego szkieletu. Dla innej skali maksimum jest inne, np. dla smyczków (MIDI 24–93) 267.</p>
+  <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">3. Napięcie dowolnego współbrzmienia</h3>
+  <p>Napięcie współbrzmienia to najniższe napięcie matrycy, która zawiera wszystkie jego dźwięki. Punkt wyjścia tej matrycy, 108 − napięcie, to wirtualny fundament: najwyższy dźwięk, od którego każdy składnik leży w odległości 12·a + 19·b. Zwykle leży on daleko poniżej słyszalnego zakresu. W praktyce:</p>
+  <ol class="steps">
+    <li>bierzemy najniższy dźwięk współbrzmienia,</li>
+    <li>schodzimy od niego półtonami w dół i dla każdego kandydata na fundament sprawdzamy, czy odległość do każdego składnika da się złożyć z oktaw i duodecym,</li>
+    <li>pierwszy kandydat, który spełnia warunek, to fundament F; napięcie = 108 − F.</li>
+  </ol>
+  <p>Przykład: kwinta C3–G3 (MIDI 60 i 67). C3 jako fundament odpada (odległość 7), B2 odpada (1 i 8) i tak dalej, aż do C2 (48): odległości 12 i 19 to oktawa i duodecyma. Napięcie = 108 − 48 = 60. Pojedynczy dźwięk sam jest swoim fundamentem, więc D3 (62) ma napięcie 46.</p>
+  <p class="muted" style="font-size:.95rem">W OpenMusic robią to funkcje <span style="font-family:var(--mono)">set-matrix-lmidic</span> (matryca dla tolerancji, liczby harmonicznych i skali) oraz <span style="font-family:var(--mono)">lmidic-to-tension</span> (pierwsza matryca zawierająca wszystkie dźwięki). Dla innej skali niż fortepian napięcie liczy się od jej górnej granicy: górna granica − F.</p>
+
+  <div class="calc">
+    <h3>Policz napięcie</h3>
+    <form id="tform">
+      <label for="tin" class="muted" style="flex-basis:100%;font-size:.92rem">Dźwięki oddzielone spacjami: nazwy (C3, F#2, Bb4; C3 = środkowe C), numery MIDI albo midicenty</label>
+      <input id="tin" value="C3 E3 G3" autocomplete="off" spellcheck="false">
+      <button type="submit">Oblicz</button>
+    </form>
+    <div class="presets" id="presets"></div>
+    <div id="tout" aria-live="polite"></div>
+  </div>
+
+  <details>
+    <summary>Przykłady</summary>
+    <div class="tbl"><table id="extable"></table></div>
   </details>
 </section>
 
@@ -200,7 +252,12 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
   // system liter: wybor litery, karta, tabela
   const LAND = [["B",37],["E",56],["A",75],["D",94],["G",113],["C",132],["F",151],["Bb",170],["Eb",189],["Ab",208],["Db",227],["Gb",246]];
-  const pcsAt = t => LAND.filter(x => x[1] <= t).map(x => x[0]);
+  const NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+  // odleglosc d (w polltonach) da sie zlozyc z oktaw (12) i duodecym (19)
+  const inS = d => { if (d < 0) return false; for (let b = 0; 19 * b <= d; b++) if ((d - 19 * b) % 12 === 0) return true; return false; };
+  // dzwieki C3-B3 w matrycy o napieciu t (fundament 108 - t)
+  const pcsAt = t => { const F = 108 - t, r = []; for (let x = 60; x < 72; x++) if (x >= F && inS(x - F)) r.push(NAMES[x % 12]); return r; };
+  const nm = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
   const grot = k => lo + 6 * k, opp = k => (k + 11) % 22;
   const opCol = k => hsv((hue(k) + 180) % 360, .72, .82);
   const scale = m => m === 5 ? "pentatonika" : m === 7 ? "diatonika" : "";
@@ -253,15 +310,46 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
           <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></dd>
         <dt>grot (biegun 1)</dt><dd><b>${grot(k)}</b> · barwa ${hue(k).toFixed(1)}°</dd>
         <dt>biegun 2</dt><dd><b>${grot(o)}</b> · grot litery ${L[o]} · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
-        <dt>dźwięki oktawy</dt><dd><div class="pcs">${pcs.map((p, i) => `<span class="${i === pcs.length - 1 ? "new" : ""}">${p}</span>`).join("")}</div>
+        <dt>dźwięki C3–B3</dt><dd><div class="pcs">${pcs.map(p => `<span>${p}</span>`).join("")}</div>
           <span class="muted" style="font-size:.9rem">${pcs.length} ${scale(pcs.length) ? "· " + scale(pcs.length) : ""}</span></dd>
         <dt>miejsca</dt><dd>${pl ? pl.map(esc).join(", ") : '<span class="muted">w przygotowaniu</span>'}</dd>
       </dl>`;
   }
-  document.getElementById("ltable").innerHTML = `<thead><tr><th>Litera</th><th>Grot</th><th>Biegun 2</th><th>Naprzeciw</th><th>Dźwięki</th><th>Miejsca</th></tr></thead><tbody>` +
+  document.getElementById("ltable").innerHTML = `<thead><tr><th>Litera</th><th>Grot</th><th>Biegun 2</th><th>Naprzeciw</th><th>Dźwięki C3–B3</th><th>Miejsca</th></tr></thead><tbody>` +
     [...L].map((c, k) => { const m = pcsAt(grot(k)).length;
-      return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}</td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
+      return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}<div class="muted" style="font-family:var(--mono);font-size:.78rem">${pcsAt(grot(k)).join(" ")}</div></td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
   show(0);
+
+  // kalkulator napiecia
+  const tension = ch => { const m = Math.min(...ch); for (let t = 0; t < 400; t++) { const F = 108 - t; if (F > m) continue; if (ch.every(x => inS(x - F))) return t; } return null; };
+  const parse = s => s.trim().split(/[\s,;]+/).filter(Boolean).map(tok => {
+    const mt = tok.match(/^([A-Ga-g])(#|b)?(-?\d+)$/);
+    if (mt) { const base = {C:0,D:2,E:4,F:5,G:7,A:9,B:11}[mt[1].toUpperCase()] + (mt[2] === "#" ? 1 : mt[2] === "b" ? -1 : 0); return base + 12 * (parseInt(mt[3], 10) + 2); }
+    if (/^\d+$/.test(tok)) { const v = parseInt(tok, 10); if (v >= 1000) { if (v % 100) throw `${tok}: model używa tylko półtonów (midicenty podzielne przez 100)`; return v / 100; } return v; }
+    throw `nie rozumiem „${tok}”`;
+  });
+  const dec = d => { for (let b = 0; 19 * b <= d; b++) if ((d - 19 * b) % 12 === 0) return [(d - 19 * b) / 12, b]; };
+  const words = (a, b) => [a ? `${a} okt.` : "", b ? `${b} duodec.` : ""].filter(Boolean).join(" + ") || "fundament";
+  const letterOf = t => { const tt = lo + (((t - lo) % n) + n) % n; let k = Math.floor((tt - lo + 3) / 6); const off = tt - lo - 6 * k; return [k % 22, off]; };
+  const out = document.getElementById("tout"), tin = document.getElementById("tin");
+  function calc() {
+    let ch;
+    try { ch = [...new Set(parse(tin.value))].sort((a, b) => a - b); } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
+    if (!ch.length) { out.innerHTML = '<p class="err">Wpisz co najmniej jeden dźwięk.</p>'; return; }
+    const bad = ch.filter(x => x < 21 || x > 108);
+    if (bad.length) { out.innerHTML = `<p class="err">Poza skalą fortepianu (A-1–C7, MIDI 21–108): ${bad.map(nm).join(", ")}</p>`; return; }
+    const t = tension(ch), F = 108 - t, [k, off] = letterOf(t);
+    out.innerHTML = `<div class="res"><div class="t">${t}</div>
+      <div><div>napięcie ${esc(ch.map(nm).join(" "))}</div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
+      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+  }
+  document.getElementById("tform").addEventListener("submit", e => { e.preventDefault(); calc(); });
+  const EX = [["D3","pojedynczy dźwięk"],["C3 C4","oktawa"],["C3 G3","kwinta"],["C3 E3 G3","trójdźwięk durowy"],["C3 Eb3 G3","trójdźwięk molowy"],["G2 B2 D3 F3","septymowy G7"],["C3 C#3","półton"],["C3 D3 E3 F3 G3 A3 B3","skala C-dur"]];
+  const pr = document.getElementById("presets");
+  EX.forEach(([s]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = s; b.addEventListener("click", () => { tin.value = s; calc(); }); pr.append(b); });
+  document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
+    EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
+  calc();
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => drawSys());
 })();
 </script>
