@@ -147,6 +147,10 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
 <section id="system">
   <h2>System liter</h2>
+  <div class="notation" role="note">
+    <p><b>Zapis wysokości dźwięków na tej stronie.</b> Numeracja jak w MIDI, OpenMusic i programach Steinberga: <b>C3 = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to C3–B3; fortepian: A-1–C7, MIDI 21–108). W części programów i literatury to samo C nazywa się C4.</p>
+    <p>Nazwy dźwięków anglosaskie: <b>B</b> to polskie h, <b>Bb</b> to polskie b; krzyżyk to #, bemol to b (C# = cis, Eb = es, Ab = as).</p>
+  </div>
   <p>Wszystkie elementy cyklu wynikają z jednego modelu: litera wyznacza obszar harmonii, parę kolorów i tablicę barw (LUT) dla obrazu. Kliknij literę na kole:</p>
   <div class="cols sys">
     <svg class="wheel" id="swheel" viewBox="-40 -10 600 540" role="group" aria-label="Koło napięcia 113–244 – wybór litery"></svg>
@@ -171,10 +175,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
 <section id="napiecie">
   <h2>Jak liczone jest napięcie</h2>
-  <div class="notation" role="note">
-    <p><b>Zapis wysokości dźwięków na tej stronie.</b> Numeracja jak w MIDI, OpenMusic i programach Steinberga: <b>C3 = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to C3–B3; fortepian: A-1–C7, MIDI 21–108). W części programów i literatury to samo C nazywa się C4.</p>
-    <p>Nazwy dźwięków anglosaskie: <b>B</b> to polskie h, <b>Bb</b> to polskie b; krzyżyk to #, bemol to b (C# = cis, Eb = es, Ab = as).</p>
-  </div>
   <p>Model zakłada, że używamy wyłącznie dźwięków stroju równomiernie temperowanego, a każde współbrzmienie, bez względu na liczbę dźwięków, otrzymuje jedną liczbę.</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">1. Szkielet z oktaw i duodecym</h3>
   <p>Od punktu wyjścia dokładamy oktawę (12 półtonów) i duodecymę, czyli oktawę z kwintą (19 półtonów), a potem to samo od każdego nowo dodanego dźwięku. Powstają odległości 0, 12, 19, 24, 31, 36, 38, 43, 48, 50, 55, 57, 60… czyli wszystkie, które da się zapisać jako 12·a + 19·b. Od 198 półtonów wzwyż szkielet wypełnia już każdy półton: 197 to największa odległość, której nie da się złożyć z oktaw i duodecym.</p>
