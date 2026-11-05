@@ -67,8 +67,8 @@ p{max-width:42rem;margin:0 0 14px}
 .card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
 .card dt{color:var(--muted);font-size:.92rem}
 .card dd{margin:0}
-.pair{display:flex;gap:6px;margin-top:10px}
-.pair i{display:block;width:56px;height:22px;border-radius:4px}
+.pair{display:flex;gap:8px}
+.pair i{display:block;flex:1;height:26px;border-radius:4px}
 .pcs{display:flex;flex-wrap:wrap;gap:4px}
 .pcs span{font-family:var(--mono);font-size:.8rem;padding:1px 6px;border:1px solid var(--line);border-radius:4px}
 .pcs span.new{border-color:var(--ink)}
@@ -254,7 +254,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const c = L[k], o = opp(k), pcs = pcsAt(grot(k)), pl = P[c];
     card.innerHTML = `<div class="head"><div class="big" style="color:${col(k)}">${c}</div>
       <div><div class="muted" style="font-size:.95rem">igła ${label(c)} ↔ ${label(L[o])}</div>
-      <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></div></div>
+      </div></div>
+      <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div>
       <dl>
         <dt>grot (biegun 1)</dt><dd><b>${grot(k)}</b> · barwa ${hue(k).toFixed(1)}°</dd>
         <dt>biegun 2</dt><dd><b>${grot(o)}</b> · grot litery ${L[o]} · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
