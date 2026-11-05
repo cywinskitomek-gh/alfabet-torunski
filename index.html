@@ -54,6 +54,35 @@ p{max-width:42rem;margin:0 0 14px}
 .btn:hover{border-color:var(--gold)}
 .video{position:relative;width:100%;max-width:860px;aspect-ratio:16/9;margin:8px 0 22px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.picker{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin:6px 0 18px}
+@media (max-width:760px){.picker{grid-template-columns:repeat(6,1fr)}}
+.picker button{font-family:var(--display);font-weight:700;font-size:1.25rem;padding:.3em 0;border-radius:6px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+.picker button[aria-pressed="true"]{border-color:currentColor;outline:1px solid currentColor}
+.picker button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
+@media (max-width:620px){.card{grid-template-columns:1fr}}
+.card .big{font-family:var(--display);font-weight:700;font-size:6rem;line-height:.9;min-width:1.1em;text-align:center}
+.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
+.card dt{color:var(--muted);font-size:.92rem}
+.card dd{margin:0}
+.pair{display:flex;gap:6px;margin-top:10px}
+.pair i{display:block;width:56px;height:22px;border-radius:4px}
+.pcs{display:flex;flex-wrap:wrap;gap:4px}
+.pcs span{font-family:var(--mono);font-size:.8rem;padding:1px 6px;border:1px solid var(--line);border-radius:4px}
+.pcs span.new{border-color:var(--ink)}
+.chain{list-style:none;counter-reset:s;margin:30px 0 0;padding:0;display:grid;gap:0}
+.chain li{counter-increment:s;display:grid;grid-template-columns:3rem minmax(0,1fr);gap:4px 14px;padding:16px 0;border-top:1px solid var(--line)}
+.chain li::before{content:counter(s);font-family:var(--display);font-weight:700;font-size:1.6rem;line-height:1.1;color:var(--gold)}
+.chain h3{font-family:var(--display);font-weight:500;font-size:1.2rem;margin:0 0 4px}
+.chain p{margin:0;font-size:1rem}
+.chain .num{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:6px}
+details{margin-top:30px}
+summary{cursor:pointer;font-weight:500}
+.tbl{overflow-x:auto;margin-top:14px}
+.tbl table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem;font-variant-numeric:tabular-nums}
+.tbl th{text-align:left;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400;padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.tbl td b{font-family:var(--display);font-size:1.15rem}
 footer{border-top:1px solid var(--line);padding-block:40px 56px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
 footer img{width:72px;height:auto;flex:none}
 footer .grant{font-size:1rem;max-width:34rem;margin:0}
@@ -95,6 +124,28 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     </div>
     <svg class="wheel" id="wheel" viewBox="0 0 520 520" role="img" aria-label="Koło napięcia z biegunami 22 liter"></svg>
   </div>
+</section>
+
+<section id="system">
+  <h2>System liter</h2>
+  <p>Wszystkie elementy cyklu wynikają z jednego modelu: litera wyznacza obszar harmonii, parę kolorów i tablicę barw (LUT) dla obrazu. Wybierz literę:</p>
+  <div class="picker" id="picker" role="group" aria-label="Wybór litery"></div>
+  <div class="card" id="card" aria-live="polite"></div>
+
+  <ol class="chain">
+    <li><div><h3>Kwinta o 2 centy</h3><p>Kwinta temperowana różni się od czystej o niecałe 2 centy. Przy tej tolerancji współbrzmią ze sobą tylko oktawy i duodecymy, więc harmonia opiera się na liczbach 2 i 3: jest pitagorejska, choć zapisana w zwykłym stroju równomiernie temperowanym.</p><p class="num">tolerancja 2 centy · 3 harmoniczne</p></div></li>
+    <li><div><h3>Napięcie (tension)</h3><p>Dla każdego współbrzmienia szukany jest wirtualny fundament: najwyższy dźwięk, od którego wszystkie składniki leżą w odległościach oktaw i duodecym. Napięcie = 108 − fundament. Kwinta C3–G3 ma napięcie 60; im wyższe napięcie, tym gęstsze i ostrzejsze brzmienie.</p><p class="num">skala fortepianu 21–108 MIDI · maksimum 285</p></div></li>
+    <li><div><h3>Koło napięcia</h3><p>W oktawie razkreślnej co 19 kroków napięcia przybywa jeden dźwięk, w kolejności kwint w dół. Przy 113 pojawia się pierwsza pentatonika, przy 246 pełny klaster dwunastu dźwięków. Odcinek 113–244 zamknięto w koło 132 punktów.</p><p class="num">B 37 · E 56 · A 75 · D 94 · G 113 · C 132 · F 151 · Bb 170 · Eb 189 · Ab 208 · Db 227 · Gb 246</p></div></li>
+    <li><div><h3>22 litery, 22 igły</h3><p>Litery stoją na kole co 6 kroków. Każda jest igłą kompasu: grot (główny biegun) na napięciu litery i słabszy biegun naprzeciw, 66 kroków dalej, dokładnie na grocie litery przeciwnej.</p><p class="num">A 113 ↔ L 179 · waga bieguna 1 i 0,7</p></div></li>
+    <li><div><h3>Harmonia gęstnieje z alfabetem</h3><p>Grot litery wyznacza, ile dźwięków oktawy jest do dyspozycji: A–D pięć (pentatonika), E–G sześć, H–J siedem (diatonika), K–M osiem, N–P dziewięć, R–T dziesięć, U–Z jedenaście. Klaster dwunastu dźwięków zostaje poza alfabetem.</p></div></li>
+    <li><div><h3>Kolor</h3><p>Barwy liter są rozłożone co 360°/22, od czerwieni A. Każda litera ma dwa kolory: swój i dopełniający (+180°), czyli kolor litery naprzeciw. To ta sama para co bieguny napięcia. Tablice LUT dla filmów (Rec.2020 HLG) wzmacniają oba kolory, mocniej kolor litery.</p><p class="num">nasycenie: kolor litery ×1,40 · dopełniający ×1,25 · pozostałe ×0,9</p></div></li>
+    <li><div><h3>Muzyka i obraz</h3><p>Algorytmy w OpenMusic losują akordy wokół obu biegunów litery (krzywa Gaussa), dobierają dźwięki dla instrumentów i przekazują je do realizacji. Dźwięk miejsca można też przeanalizować z powrotem: napięcie jego współbrzmień wskazuje literę. Obraz dostaje kolorystykę litery w LUT-ach, czołówce i grafice.</p></div></li>
+  </ol>
+
+  <details>
+    <summary>Tabela 22 liter</summary>
+    <div class="tbl"><table id="ltable"></table></div>
+  </details>
 </section>
 
 <section id="filmy">
@@ -167,6 +218,37 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       "text-anchor": "middle", "dominant-baseline": "central"});
     tn.textContent = p1;
   }
+
+  // system liter: wybor litery, karta, tabela
+  const LAND = [["B",37],["E",56],["A",75],["D",94],["G",113],["C",132],["F",151],["Bb",170],["Eb",189],["Ab",208],["Db",227],["Gb",246]];
+  const pcsAt = t => LAND.filter(x => x[1] <= t).map(x => x[0]);
+  const grot = k => lo + 6 * k, opp = k => (k + 11) % 22;
+  const opCol = k => hsv((hue(k) + 180) % 360, .72, .82);
+  const scale = m => m === 5 ? "pentatonika" : m === 7 ? "diatonika" : "";
+  const label = c => ({L: "L / Ł", Z: "Z / Ż"})[c] || c;
+  const picker = document.getElementById("picker"), card = document.getElementById("card");
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[ch]);
+  function show(k) {
+    const c = L[k], o = opp(k), pcs = pcsAt(grot(k)), pl = P[c];
+    [...picker.children].forEach((b, i) => b.setAttribute("aria-pressed", i === k));
+    card.innerHTML = `<div><div class="big" style="color:${col(k)}">${c}</div>
+      <div class="pair" aria-hidden="true"><i style="background:${col(k)}"></i><i style="background:${opCol(k)}"></i></div></div>
+      <dl>
+        <dt>grot (biegun 1)</dt><dd><b>${grot(k)}</b> · barwa ${hue(k).toFixed(1)}°</dd>
+        <dt>biegun 2</dt><dd><b>${grot(o)}</b> · grot litery ${L[o]} · barwa ${((hue(k) + 180) % 360).toFixed(1)}°</dd>
+        <dt>dźwięki oktawy</dt><dd><div class="pcs">${pcs.map((p, i) => `<span class="${i === pcs.length - 1 ? "new" : ""}">${p}</span>`).join("")}</div>
+          <span class="muted" style="font-size:.9rem">${pcs.length} ${scale(pcs.length) ? "· " + scale(pcs.length) : ""}</span></dd>
+        <dt>miejsca</dt><dd>${pl ? pl.map(esc).join(", ") : '<span class="muted">w przygotowaniu</span>'}</dd>
+      </dl>`;
+  }
+  [...L].forEach((c, k) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c; b.style.color = col(k);
+    b.setAttribute("aria-label", "Litera " + label(c)); b.addEventListener("click", () => show(k)); picker.append(b);
+  });
+  document.getElementById("ltable").innerHTML = `<thead><tr><th>Litera</th><th>Grot</th><th>Biegun 2</th><th>Naprzeciw</th><th>Dźwięki</th><th>Miejsca</th></tr></thead><tbody>` +
+    [...L].map((c, k) => { const m = pcsAt(grot(k)).length;
+      return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}</td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
+  show(0);
 })();
 </script>
 </body>
