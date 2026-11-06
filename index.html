@@ -436,7 +436,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     mk("circle", {cx: px, cy: py, r: 5, fill: hsv(tHue(tt), .72, .82), stroke: bg, "stroke-width": 1.5});
     // krotka, cienka wskazowka (jak w zegarku) do wewnetrznego kola
     if (t2 != null) { const u2 = lo + (((t2 - lo) % n) + n) % n, [qx, qy] = A(u2, Rl - 14);
-      mk("line", {x1: cx, y1: cx, x2: qx, y2: qy, stroke: hsv(tHue(u2), .72, .82), "stroke-width": 2, "stroke-linecap": "round"}); }
+      mk("line", {x1: cx, y1: cx, x2: qx, y2: qy, stroke: hsv(tHue(u2), .72, .82), "stroke-width": 1.2, "stroke-linecap": "round"}); }
     mk("circle", {cx, cy: cx, r: 3.5, fill: ink});
     const lab = mk("text", {x: cx, y: cx + 30, fill: mut, "font-size": 12, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle", "paint-order": "stroke", stroke: bg, "stroke-width": 4});
     lab.textContent = (tt === t ? `${t}` : `${t} → ${tt}`) + (t2 != null ? ` · ${t2}` : "");
