@@ -111,9 +111,14 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .w.off{background:#d97e72;border-color:#9e463c;color:#5a1e18}
 .kbin .b.off{background:#9c352c;border-color:#62201a;color:#f2c3bc}
 .drag{touch-action:none;cursor:ns-resize}
-.kbin button.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important;z-index:4}
+.kbin button.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important}
 /* niebieski klawisz srodka wygasa razem z dzwiekiem (ok. 3 s) */
 .kbin button.fade{transition:background-color .3s ease-out,border-color .3s ease-out,color .3s ease-out}
+/* matryca: wylosowane dzwieki jako zlota kropka na klawiszu (klawisz zachowuje swoj kolor) */
+#mkbin .w.on{background:#ece9e2;color:#55524c}
+#mkbin .b.on{background:#22252b;color:#aaa}
+#mkbin button.on::after{content:"";position:absolute;left:50%;bottom:24px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#e8b84a;box-shadow:0 0 0 1.5px #6b5214}
+#mkbin .b.on::after{bottom:12px;width:9px;height:9px;margin-left:-4.5px;background:#f0c65a;box-shadow:0 0 0 1.5px #000}
 #mkbin button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #swheel .hit{fill:transparent;cursor:pointer}
 #swheel{touch-action:none}
@@ -665,15 +670,15 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // zjechania na inny klawisz) ustawia srodek krzywej.
   { let gl = false, start = null, last = null, moved = false, timer = null, p0 = null;
     const keyAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest("#mkbin button"); return b ? +b.dataset.m : null; };
-    const begin = e => { gl = true; last = start; flashCtr(start, false, true); };
+    const begin = e => { gl = true; last = start; setCentre(start, false); flashCtr(start, false, true); };
     mkbinEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b) return;
       start = +b.dataset.m; last = null; moved = false; gl = false; glissDone = false; p0 = [e.clientX, e.clientY];
       if (e.pointerType === "touch") timer = setTimeout(begin, 220); else { e.preventDefault(); begin(e); } });
     mkbinEl.addEventListener("pointermove", e => { if (start === null) return;
       if (!gl) { if (Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) clearTimeout(timer); return; }
-      const m = keyAt(e); if (m !== null && m !== last) { last = m; moved = true; flashCtr(m, false, true); } });
+      const m = keyAt(e); if (m !== null && m !== last) { last = m; moved = true; setCentre(m, false); flashCtr(m, false, true); } });
     const stop = e => { clearTimeout(timer); if (start !== null) release();
-      if (e.type === "pointerup" && gl) { glissDone = true; if (!moved) setCentre(start, false); setTimeout(() => glissDone = false, 400); }
+      if (e.type === "pointerup" && gl) { glissDone = true; setTimeout(() => glissDone = false, 400); }
       gl = false; start = null; };
     window.addEventListener("pointerup", stop); window.addEventListener("pointercancel", stop);
     // gdy gramy palcem, strona i klawiatura sie nie przewijaja
