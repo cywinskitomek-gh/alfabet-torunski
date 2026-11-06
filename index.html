@@ -113,7 +113,7 @@ p{max-width:42rem;margin:0 0 14px}
 .drag{touch-action:none;cursor:ns-resize}
 .kbin button.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important;z-index:4}
 /* niebieski klawisz srodka wygasa razem z dzwiekiem (ok. 3 s) */
-.kbin button.fade{transition:background-color .6s ease-out,border-color .6s ease-out,color .6s ease-out}
+.kbin button.fade{transition:background-color .3s ease-out,border-color .3s ease-out,color .3s ease-out}
 #mkbin button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #swheel .hit{fill:transparent;cursor:pointer}
 #swheel{touch-action:none}
@@ -646,29 +646,33 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // podczas przeciagania srodka krzywej: srodek widoczny na klawiaturze (niebieski klawisz), tylko w trakcie ruchu
   const mkbEl = document.getElementById("mkb"), mkbinEl = document.getElementById("mkbin");
   // srodek krzywej: klawisz zapala sie na niebiesko, gra (takze spoza matrycy) i wygasa razem z dzwiekiem
-  function flashCtr(m, follow) {
+  // hold: ostatni klawisz swieci, dopoki palec/mysz nie zostanie zwolniony (release)
+  let held = null;
+  const fadeKey = k => { void k.offsetWidth; k.classList.add("fade"); k.classList.remove("ctr"); clearTimeout(k._fade); k._fade = setTimeout(() => k.classList.remove("fade"), 400); };
+  const release = () => { if (held) { fadeKey(held); held = null; } };
+  function flashCtr(m, follow, hold) {
     const k = mkbinEl.querySelector(`[data-m="${m}"]`); if (!k) return;
+    if (held && held !== k) fadeKey(held); held = null;
     clearTimeout(k._fade); k.classList.remove("fade"); k.classList.add("ctr");
-    void k.offsetWidth; k.classList.add("fade"); k.classList.remove("ctr");
-    k._fade = setTimeout(() => k.classList.remove("fade"), 700);
+    if (hold) held = k; else fadeKey(k);
     play([m]);
     if (follow) { const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; }
   }
-  const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; } if (m !== undefined) flashCtr(m, true); };
-  dragField(document.getElementById("mc"), noteStep, showCtr);
+  const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; } if (m !== undefined) flashCtr(m, true, true); };
+  dragField(document.getElementById("mc"), noteStep, showCtr, release);
   // granie po klawiaturze matrycy: mysz – wcisnij i przeciagnij; palec – przytrzymaj chwile i przesun
   // (szybkie przesuniecie palcem przewija klawiature). Przesuwanie tylko gra; stukniecie (lub wcisniecie bez
   // zjechania na inny klawisz) ustawia srodek krzywej.
   { let gl = false, start = null, last = null, moved = false, timer = null, p0 = null;
     const keyAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest("#mkbin button"); return b ? +b.dataset.m : null; };
-    const begin = e => { gl = true; last = start; flashCtr(start, false); };
+    const begin = e => { gl = true; last = start; flashCtr(start, false, true); };
     mkbinEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b) return;
       start = +b.dataset.m; last = null; moved = false; gl = false; glissDone = false; p0 = [e.clientX, e.clientY];
       if (e.pointerType === "touch") timer = setTimeout(begin, 220); else { e.preventDefault(); begin(e); } });
     mkbinEl.addEventListener("pointermove", e => { if (start === null) return;
       if (!gl) { if (Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) clearTimeout(timer); return; }
-      const m = keyAt(e); if (m !== null && m !== last) { last = m; moved = true; flashCtr(m, false); } });
-    const stop = e => { clearTimeout(timer);
+      const m = keyAt(e); if (m !== null && m !== last) { last = m; moved = true; flashCtr(m, false, true); } });
+    const stop = e => { clearTimeout(timer); if (start !== null) release();
       if (e.type === "pointerup" && gl) { glissDone = true; if (!moved) setCentre(start, false); setTimeout(() => glissDone = false, 400); }
       gl = false; start = null; };
     window.addEventListener("pointerup", stop); window.addEventListener("pointercancel", stop);
