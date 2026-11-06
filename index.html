@@ -673,7 +673,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const begin = e => { gl = true; last = start; setCentre(start, false); flashCtr(start, false, true); };
     mkbinEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b) return;
       start = +b.dataset.m; last = null; moved = false; gl = false; glissDone = false; p0 = [e.clientX, e.clientY];
-      if (e.pointerType === "touch") timer = setTimeout(begin, 220); else { e.preventDefault(); begin(e); } });
+      if (e.pointerType === "touch") timer = setTimeout(begin, 120); else { e.preventDefault(); begin(e); } });
     mkbinEl.addEventListener("pointermove", e => { if (start === null) return;
       if (!gl) { if (Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) clearTimeout(timer); return; }
       const m = keyAt(e); if (m !== null && m !== last) { last = m; moved = true; setCentre(m, false); flashCtr(m, false, true); } });
