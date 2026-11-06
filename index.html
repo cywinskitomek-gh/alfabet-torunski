@@ -151,6 +151,7 @@ footer{border-top:1px solid var(--line);padding-block:40px 56px;display:flex;gap
 footer img{width:72px;height:auto;flex:none}
 footer .grant{font-size:1rem;max-width:34rem;margin:0}
 footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6px 0 0}
+.nt{font-family:var(--mono);font-size:.9em;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -192,7 +193,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 <section id="system">
   <h2>System liter</h2>
   <div class="notation" role="note">
-    <p><b>Zapis wysokości dźwięków na tej stronie: C3 = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to C3–B3; fortepian: A-1–C7, MIDI 21–108). Tak samo numerują OpenMusic, Cubase i Nuendo, Pro Tools, Ableton Live, Logic, Studio One i instrumenty Yamahy. W innych konwencjach to samo C nazywa się inaczej: C4 w Reaperze i w literaturze naukowej, C5 w FL Studio. Tutaj zawsze obowiązuje C3.</p>
+    <p><b>Zapis wysokości dźwięków na tej stronie: <span class="nt">C3</span> = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to <span class="nt">C3–B3</span>; fortepian: <span class="nt">A-1–C7</span>, MIDI 21–108). Tak samo numerują OpenMusic, Cubase i Nuendo, Pro Tools, Ableton Live, Logic, Studio One i instrumenty Yamahy. W innych konwencjach to samo C nazywa się inaczej: <span class="nt">C4</span> w Reaperze i w literaturze naukowej, <span class="nt">C5</span> w FL Studio. Tutaj zawsze obowiązuje <span class="nt">C3</span>.</p>
     <p>Nazwy dźwięków anglosaskie: <b>B</b> to polskie h, <b>Bb</b> to polskie b; krzyżyk to #, bemol to b (C# = cis, Eb = es, Ab = as).</p>
   </div>
   <p>Wszystkie elementy cyklu wynikają z jednego modelu: litera wyznacza obszar harmonii, parę kolorów i tablicę barw (LUT) dla obrazu. Kliknij literę na kole:</p>
@@ -203,8 +204,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
 
   <ol class="chain">
     <li><div><h3>Kwinta o 2 centy</h3><p>Kwinta temperowana jest o 1,955 centa węższa od czystej. Ta poprawka to komat pitagorejski rozłożony na 12 kwint: 12 czystych kwint daje 8423,46 centa, a 7 oktaw 8400, więc różnica 23,46 centa dzielona na 12 to 1,955 centa na kwintę. W stroju równomiernie temperowanym czysto współbrzmią więc jedynie oktawy, a duodecymy (oktawy z kwintą) mają odchylenie ok. 2 centów. Oktawy nie wnoszą więc żadnego napięcia; „nie stroić” zaczyna dopiero duodecyma, a każda kolejna dokłada ok. 2 centy odstrojenia. Im więcej duodecym potrzeba, żeby połączyć dźwięki współbrzmienia, tym większe odstrojenie i tym wyższe napięcie. Przy tolerancji 2 centów harmonia opiera się na liczbach 2 i 3: jest pitagorejska, choć zapisana w zwykłym stroju równomiernie temperowanym.</p><p class="num">tolerancja 2 centy · 3 harmoniczne</p></div></li>
-    <li id="krok-napiecie"><div><h3>Napięcie (tension)</h3><p>Każde współbrzmienie, od pojedynczego dźwięku po klaster, dostaje jedną liczbę: napięcie. Im wyższa liczba, tym bardziej dysonansowe brzmienie. Kwinta C3–G3 ma napięcie 60, trójdźwięk C3–E3–G3 120. <a href="#napiecie">Jak to się liczy</a>.</p><p class="num">skala fortepianu 21–108 MIDI · maksimum 285</p></div></li>
-    <li><div><h3>Koło napięcia</h3><p>W oktawie razkreślnej (C3–B3) co 19 kroków napięcia przybywa jeden dźwięk, w kolejności kwint w dół. Między tymi punktami zestaw dźwięków z każdym krokiem przesuwa się o półton w dół. Przy 113 pojawia się pierwsza pentatonika, przy 246 pełny klaster dwunastu dźwięków. Odcinek 113–244 zamknięto w koło 132 punktów.</p><p class="num">B 37 · E 56 · A 75 · D 94 · G 113 · C 132 · F 151 · Bb 170 · Eb 189 · Ab 208 · Db 227 · Gb 246</p></div></li>
+    <li id="krok-napiecie"><div><h3>Napięcie (tension)</h3><p>Każde współbrzmienie, od pojedynczego dźwięku po klaster, dostaje jedną liczbę: napięcie. Im wyższa liczba, tym bardziej dysonansowe brzmienie. Kwinta <span class="nt">C3–G3</span> ma napięcie 60, trójdźwięk <span class="nt">C3–E3</span>–<span class="nt">G3</span> 120. <a href="#napiecie">Jak to się liczy</a>.</p><p class="num">skala fortepianu 21–108 MIDI · maksimum 285</p></div></li>
+    <li><div><h3>Koło napięcia</h3><p>W oktawie razkreślnej (<span class="nt">C3–B3</span>) co 19 kroków napięcia przybywa jeden dźwięk, w kolejności kwint w dół. Między tymi punktami zestaw dźwięków z każdym krokiem przesuwa się o półton w dół. Przy 113 pojawia się pierwsza pentatonika, przy 246 pełny klaster dwunastu dźwięków. Odcinek 113–244 zamknięto w koło 132 punktów.</p><p class="num">B 37 · E 56 · A 75 · D 94 · G 113 · C 132 · F 151 · Bb 170 · Eb 189 · Ab 208 · Db 227 · Gb 246</p></div></li>
     <li><div><h3>22 litery, 22 igły</h3><p>Litery stoją na kole co 6 kroków. Każda jest igłą kompasu: grot (główny biegun) na napięciu litery i słabszy biegun naprzeciw, 66 kroków dalej, dokładnie na grocie litery przeciwnej.</p><p class="num">A 113 ↔ L 179 · waga bieguna 1 i 0,7</p></div></li>
     <li><div><h3>Harmonia gęstnieje z alfabetem</h3><p>Grot litery wyznacza, ile dźwięków oktawy jest do dyspozycji: A–D pięć (pentatonika), E–G sześć, H–J siedem (diatonika), K–M osiem, N–P dziewięć, R–T dziesięć, U–Z jedenaście. Klaster dwunastu dźwięków zostaje poza alfabetem. Sąsiednie litery jednej grupy leżą 6 kroków od siebie, więc ich skale są przesunięte o trytón: A (113) ma pentatonikę D E G A B, a B (119) tę samą pentatonikę na C# Eb F Ab Bb.</p></div></li>
     <li><div><h3>Kolor</h3><p>Barwy liter są rozłożone co 360°/22, od czerwieni A. Każda litera ma dwa kolory: swój i dopełniający (+180°), czyli kolor litery naprzeciw. To ta sama para co bieguny napięcia. Tablice LUT dla filmów (Rec.2020 HLG) wzmacniają oba kolory, mocniej kolor litery.</p><p class="num">nasycenie: kolor litery ×1,40 · dopełniający ×1,25 · pozostałe ×0,9</p></div></li>
@@ -240,21 +241,21 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <tr><td>septyma mała</td><td>10</td><td>19,6 ct</td></tr>
     <tr><td>kwarta</td><td>11</td><td>21,5 ct</td></tr>
   </tbody></table></div>
-  <p style="margin-top:14px">Każda duodecyma to 19 półtonów, więc dźwięk wymagający b duodecym musi leżeć co najmniej 19·b półtonów nad fundamentem. Im więcej duodecym, tym niżej musi zejść fundament i tym wyższe napięcie. Stąd w oktawie C3–B3 nowy dźwięk pojawia się co 19 kroków napięcia: każdy kolejny to jedna duodecyma więcej.</p>
-  <p>Napięcie samego interwału, czyli dwudźwięku, zależy od odległości jego dwóch dźwięków w łańcuchu kwint. Dla dwudźwięków z dolnym dźwiękiem C3:</p>
+  <p style="margin-top:14px">Każda duodecyma to 19 półtonów, więc dźwięk wymagający b duodecym musi leżeć co najmniej 19·b półtonów nad fundamentem. Im więcej duodecym, tym niżej musi zejść fundament i tym wyższe napięcie. Stąd w oktawie <span class="nt">C3–B3</span> nowy dźwięk pojawia się co 19 kroków napięcia: każdy kolejny to jedna duodecyma więcej.</p>
+  <p>Napięcie samego interwału, czyli dwudźwięku, zależy od odległości jego dwóch dźwięków w łańcuchu kwint. Dla dwudźwięków z dolnym dźwiękiem <span class="nt">C3</span>:</p>
   <div class="tbl"><table style="min-width:520px"><thead><tr><th>dwudźwięk</th><th>napięcie</th><th>kwint w łańcuchu</th></tr></thead><tbody>
-    <tr><td>C3–C4 oktawa</td><td>48</td><td>0</td></tr>
-    <tr><td>C3–G3 kwinta</td><td>60</td><td>1</td></tr>
-    <tr><td>C3–F3 kwarta</td><td>67</td><td>1</td></tr>
-    <tr><td>C3–D3 sekunda wielka</td><td>84</td><td>2</td></tr>
-    <tr><td>C3–Bb3 septyma mała</td><td>86</td><td>2</td></tr>
-    <tr><td>C3–A3 seksta wielka</td><td>96</td><td>3</td></tr>
-    <tr><td>C3–Eb3 tercja mała</td><td>105</td><td>3</td></tr>
-    <tr><td>C3–E3 tercja wielka</td><td>120</td><td>4</td></tr>
-    <tr><td>C3–Ab3 seksta mała</td><td>124</td><td>4</td></tr>
-    <tr><td>C3–B3 septyma wielka</td><td>132</td><td>5</td></tr>
-    <tr><td>C3–C#3 sekunda mała</td><td>143</td><td>5</td></tr>
-    <tr><td>C3–F#3 tryton</td><td>156</td><td>6</td></tr>
+    <tr><td><span class="nt">C3–C4</span> oktawa</td><td>48</td><td>0</td></tr>
+    <tr><td><span class="nt">C3–G3</span> kwinta</td><td>60</td><td>1</td></tr>
+    <tr><td><span class="nt">C3–F3</span> kwarta</td><td>67</td><td>1</td></tr>
+    <tr><td><span class="nt">C3–D3</span> sekunda wielka</td><td>84</td><td>2</td></tr>
+    <tr><td><span class="nt">C3–Bb3</span> septyma mała</td><td>86</td><td>2</td></tr>
+    <tr><td><span class="nt">C3–A3</span> seksta wielka</td><td>96</td><td>3</td></tr>
+    <tr><td><span class="nt">C3–Eb3</span> tercja mała</td><td>105</td><td>3</td></tr>
+    <tr><td><span class="nt">C3–E3</span> tercja wielka</td><td>120</td><td>4</td></tr>
+    <tr><td><span class="nt">C3–Ab3</span> seksta mała</td><td>124</td><td>4</td></tr>
+    <tr><td><span class="nt">C3–B3</span> septyma wielka</td><td>132</td><td>5</td></tr>
+    <tr><td><span class="nt">C3–C#3</span> sekunda mała</td><td>143</td><td>5</td></tr>
+    <tr><td><span class="nt">C3–F#3</span> tryton</td><td>156</td><td>6</td></tr>
   </tbody></table></div>
   <p style="margin-top:14px">Kolejność wyznacza liczba kwint między dźwiękami: kwarta jest tuż za kwintą, a tryton, najdalej w łańcuchu, na końcu. Interwały o tej samej liczbie kwint (np. kwinta i kwarta, tercja wielka i seksta mała) różnią się o kilka kroków, bo w jednym duodecymy wymaga górny dźwięk, w drugim dolny. To pitagorejska skala konsonansu: tercja mała (3 kwinty) jest w niej czystsza od wielkiej (4 kwinty). Tercje naturalne (5. harmoniczna) przy tolerancji 2 centów nie biorą udziału. Wyższe położenie tego samego dwudźwięku obniża napięcie, bo liczy się ono od najwyższego dźwięku skali (108 − fundament).</p>
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">2. Matryca w skali fortepianu</h3>
@@ -266,13 +267,13 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <li>schodzimy od niego półtonami w dół i dla każdego kandydata na fundament sprawdzamy, czy odległość do każdego składnika da się złożyć z oktaw i duodecym,</li>
     <li>pierwszy kandydat, który spełnia warunek, to fundament F; napięcie = 108 − F.</li>
   </ol>
-  <p>Przykład: kwinta C3–G3 (MIDI 60 i 67). C3 jako fundament odpada (odległość 7), B2 odpada (1 i 8) i tak dalej, aż do C2 (48): odległości 12 i 19 to oktawa i duodecyma. Napięcie = 108 − 48 = 60. Pojedynczy dźwięk sam jest swoim fundamentem, więc D3 (62) ma napięcie 46.</p>
+  <p>Przykład: kwinta <span class="nt">C3–G3</span> (MIDI 60 i 67). <span class="nt">C3</span> jako fundament odpada (odległość 7), <span class="nt">B2</span> odpada (1 i 8) i tak dalej, aż do <span class="nt">C2</span> (48): odległości 12 i 19 to oktawa i duodecyma. Napięcie = 108 − 48 = 60. Pojedynczy dźwięk sam jest swoim fundamentem, więc <span class="nt">D3</span> (62) ma napięcie 46.</p>
   <p class="muted" style="font-size:.95rem">W OpenMusic robią to funkcje <span style="font-family:var(--mono)">set-matrix-lmidic</span> (matryca dla tolerancji, liczby harmonicznych i skali) oraz <span style="font-family:var(--mono)">lmidic-to-tension</span> (pierwsza matryca zawierająca wszystkie dźwięki). Dla innej skali niż fortepian napięcie liczy się od jej górnej granicy: górna granica − F.</p>
 
   <div class="calc">
     <h3>Oblicz napięcie</h3>
     <form id="tform">
-      <div class="field" style="flex:1 1 280px"><label for="tin">Dźwięki (nazwy, np. C3 F#2 Bb4, numery MIDI albo midicenty)</label>
+      <div class="field" style="flex:1 1 280px"><label for="tin">Dźwięki (nazwy, np. <span class="nt">C3</span> <span class="nt">F#2</span> <span class="nt">Bb4</span>, numery MIDI albo midicenty)</label>
       <input id="tin" value="C3 E3 G3" autocomplete="off" spellcheck="false" style="width:100%"></div>
       <button type="button" class="play" data-play="c">▶ Odtwórz</button>
       <button type="button" id="tclear">Wyczyść</button>
@@ -292,7 +293,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   <h3 style="font-family:var(--display);font-weight:500;font-size:1.25rem;margin:26px 0 8px">4. Droga odwrotna: od napięcia do współbrzmienia</h3>
   <p>Przy komponowaniu zwykle znane jest napięcie, a szukane są dźwięki. Punktem wyjścia jest matryca tego napięcia: wszystkie dźwięki skali leżące w odległościach oktaw i duodecym od fundamentu 108 − napięcie (w OpenMusic pudełko <span style="font-family:var(--mono)">tension-to-lmidic</span>). Matryca jest gotowym współbrzmieniem o dokładnie tym napięciu, ale zwykle ma za dużo dźwięków, więc wybiera się z niej podzbiór.</p>
   <p>Matrycę napięcia można rozumieć jak pole harmoniczne, podobnie jak tonację albo funkcję w muzyce tonalnej. Zharmonizowana melodia zawiera składniki akordu, ale nie musi obejmować wszystkich: brakujące dopełniają inne instrumenty albo czas, bo w szybkich przebiegach i pasażach słuch rejestruje całe fragmenty pola naraz. Dlatego wybrane dźwięki niosą napięcie matrycy, z której pochodzą, nawet gdy pojedynczy wycinek, np. jeden dźwięk albo dwudźwięk, policzony osobno dałby niższą liczbę.</p>
-  <p><b>Wybór deterministyczny.</b> Cała matryca, ewentualnie obcięta do skali instrumentu. Albo najmniejsze zestawy dźwięków, które zachowują dokładnie to napięcie (<span style="font-family:var(--mono)">tension-key-sets</span>): dla każdej niższej matrycy zestaw musi zawierać choć jeden dźwięk, którego w niej nie ma. Zestawy można zawęzić do skali instrumentu, rozpiętości i największego skoku głosu, a potem uszeregować według najmniejszego ruchu głosów, najmniejszej rozpiętości albo odległości od środka rejestru i wziąć pierwszy. Przykład: napięcie 60 w skali G2–A5 ma matrycę C3 G3 C4 G4 C5 D5 G5 i sześć najmniejszych zestawów: C3–G3, C3–D5, G3–C4, G3–C5, C4–D5 i C5–D5.</p>
+  <p><b>Wybór deterministyczny.</b> Cała matryca, ewentualnie obcięta do skali instrumentu. Albo najmniejsze zestawy dźwięków, które zachowują dokładnie to napięcie (<span style="font-family:var(--mono)">tension-key-sets</span>): dla każdej niższej matrycy zestaw musi zawierać choć jeden dźwięk, którego w niej nie ma. Zestawy można zawęzić do skali instrumentu, rozpiętości i największego skoku głosu, a potem uszeregować według najmniejszego ruchu głosów, najmniejszej rozpiętości albo odległości od środka rejestru i wziąć pierwszy. Przykład: napięcie 60 w skali <span class="nt">G2–A5</span> ma matrycę <span class="nt">C3</span> <span class="nt">G3</span> <span class="nt">C4</span> <span class="nt">G4</span> <span class="nt">C5</span> <span class="nt">D5</span> <span class="nt">G5</span> i sześć najmniejszych zestawów: <span class="nt">C3–G3</span>, <span class="nt">C3–D5</span>, <span class="nt">G3–C4</span>, <span class="nt">G3–C5</span>, <span class="nt">C4–D5</span> i <span class="nt">C5–D5</span>.</p>
   <p><b>Wybór losowy z wagami.</b> Krzywa Gaussa po rejestrze: dźwięki bliżej wybranego środka mają większą szansę, a szerokość krzywej (σ) decyduje, jak daleko sięga akord. Dźwięki spoza pasa środek ± σ są odrzucane, a nie przenoszone o oktawę, bo przeniesienie zmieniłoby napięcie. Dźwięki losuje się bez powtórzeń. Zamiast krzywej Gaussa można użyć wag z trójkąta Pascala albo własnej listy wag. Przy bardzo małej σ wybór staje się deterministyczny: zawsze dźwięki najbliższe środka.</p>
   <p><b>Losowanie samego napięcia.</b> W Alfabecie napięcie akordu też jest wybierane: najpierw biegun litery (wagi 1 i 0,7), potem wartość w oknie biegun ± kilka kroków, równomiernie albo krzywą Gaussa wokół bieguna. Położenie w oknie można też podać wprost; wtedy wybór jest deterministyczny.</p>
 
@@ -372,6 +373,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // dzwieki C3-B3 w matrycy o napieciu t (fundament 108 - t)
   const pcsAt = t => { const F = 108 - t, r = []; for (let x = 60; x < 72; x++) if (x >= F && inS(x - F)) r.push(NAMES[x % 12]); return r; };
   const nm = m => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 2);
+  const NT = m => `<span class="nt">${nm(m)}</span>`;
   const grot = k => lo + 6 * k, opp = k => (k + 11) % 22;
   const opCol = k => hsv((hue(k) + 180) % 360, .72, .82);
   const scale = m => m === 5 ? "pentatonika" : m === 7 ? "diatonika" : "";
@@ -555,8 +557,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     out.innerHTML = `<div class="cres">
       <div><svg class="cwheel" id="cwheel" viewBox="-6 -6 312 312" role="img" aria-label="Położenie napięcia ${t} na kole liter"></svg><p class="spiral">${spiral}</p></div>
       <div style="min-width:0"><div class="res"><div class="t">${t}</div>
-      <div><div>napięcie ${esc(ch.map(nm).join(" "))}</div><div class="muted" style="font-size:.92rem">fundament ${nm(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
-      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${nm(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div></div>
+      <div><div>napięcie ${ch.map(NT).join(" ")}</div><div class="muted" style="font-size:.92rem">fundament ${NT(F)} (MIDI ${F})${F < 21 ? ", poniżej skali fortepianu" : ""} · najbliższa litera <b style="color:${col(k)}">${label(L[k])}</b> ${off > 0 ? "+" + off : off}</div></div>
+      <div></div><div style="overflow-x:auto"><table><thead><tr><th>dźwięk</th><th>MIDI</th><th>od fundamentu</th><th>= oktawy + duodecymy</th></tr></thead><tbody>${ch.map(x => { const [a, b] = dec(x - F); return `<tr><td>${NT(x)}</td><td>${x}</td><td>${x - F}</td><td>${words(a, b)}</td></tr>`; }).join("")}</tbody></table></div></div></div>
 </div>`;
     miniWheel(document.getElementById("cwheel"), t);
   }
@@ -564,7 +566,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   document.addEventListener("click", e => { const b = e.target.closest("[data-play]"); if (!b) return; if (b.dataset.play === "c") { calc(false); play(lastCh); } else play(lastM); });
   const EX = [["D3","pojedynczy dźwięk"],["C3 C4","oktawa"],["C3 G3","kwinta"],["C3 E3 G3","trójdźwięk durowy"],["C3 Eb3 G3","trójdźwięk molowy"],["G2 B2 D3 F3","septymowy G7"],["C3 C#3","półton"],["C3 D3 E3 F3 G3 A3 B3","skala C-dur"]];
   document.getElementById("extable").innerHTML = `<thead><tr><th>Współbrzmienie</th><th>Dźwięki</th><th>Napięcie</th><th>Fundament</th></tr></thead><tbody>` +
-    EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
+    EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${NT(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
   // klawiatura fortepianu A-1..C7 (MIDI 21-108), przewijana, z regulowana szerokoscia klawiszy
   const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
   // szerokosc klawiszy: dwa palce (rozsun/zsun), prawy przycisk myszy + ruch w bok, gest szczypania na gladziku (ctrl + kolko)
@@ -658,11 +660,11 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     if (mkb) mkb.set(ch, M);
     sig = [Math.max(21, c - s), Math.min(108, c + s), c]; sigBar();
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
-    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
+    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · pas ${NT(c - s)}–${NT(c + s)}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
       <p class="outm"${M.includes(c) ? ' style="visibility:hidden"' : ""}>Środek krzywej ${nm(c).padEnd(3, "\u00a0")} jest spoza matrycy ${String(tt).padStart(3, "\u00a0")}.</p>
       <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
-      ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${nm(c - s)}–${nm(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
+      ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(NT).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${NT(c - s)}–${NT(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
