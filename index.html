@@ -101,7 +101,8 @@ p{max-width:42rem;margin:0 0 14px}
 .res th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
 .err{color:#e8806e}
 .calc,.calc>*{min-width:0}
-.kb{max-width:100%;position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 6px 4px;-webkit-overflow-scrolling:touch}
+.kbhint{margin:0;font-size:.85rem;color:var(--muted)}
+.kb{touch-action:pan-x;max-width:100%;position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 6px 4px;-webkit-overflow-scrolling:touch}
 .kbin{position:relative;height:112px}
 .kbin button{position:absolute;top:0;padding:0;border-radius:0 0 5px 5px;cursor:pointer;font:600 10px var(--mono);display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
 .kbin .w{height:110px;background:#ece9e2;border:1px solid #9a968e;color:#55524c;z-index:1}
@@ -270,7 +271,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
       <div class="field" style="flex:1 1 100%;min-width:0"><label id="kblab">Klawiatura: klawisz dodaje dźwięk, ponowne kliknięcie go usuwa</label>
         <div class="kb" id="kb" aria-labelledby="kblab"><div class="kbin" id="kbin"></div></div></div>
-      <div class="field" style="flex:0 1 240px"><label for="kbw">Szerokość klawiszy</label><input id="kbw" type="range" min="14" max="44" value="22" style="padding:0"></div>
+      <p class="kbhint">Szerokość klawiszy: rozsuń lub zsuń dwoma palcami; myszą przeciągnij w bok z wciśniętym prawym przyciskiem (na gładziku: gest szczypania).</p>
     </div>
     <div id="tout" aria-live="polite"></div>
   </div>
@@ -298,9 +299,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       <button type="button" class="play" data-play="m">▶ Odtwórz</button>
     </form>
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
-      <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: czerwone klawisze są poza matrycą, złote to wylosowane dźwięki</label>
+      <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: czerwone klawisze są poza matrycą, złote kropki to wylosowane dźwięki</label>
         <div class="kb" id="mkb" aria-labelledby="mkblab"><div class="kbin" id="mkbin"></div></div></div>
-      <div class="field" style="flex:0 1 240px"><label for="mkbw">Szerokość klawiszy</label><input id="mkbw" type="range" min="14" max="44" value="22" style="padding:0"></div>
+      <p class="kbhint">Graj: przytrzymaj klawisz palcem i przesuń (myszą: wciśnij i przeciągnij); stuknięcie ustawia środek krzywej. Szerokość klawiszy: rozsuń lub zsuń dwoma palcami; myszą przeciągnij w bok z wciśniętym prawym przyciskiem (na gładziku: gest szczypania).</p>
     </div>
     <div id="mout" aria-live="polite"></div>
   </div>
@@ -559,30 +560,47 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     EX.map(([s, d]) => { const ch = parse(s), tt = tension(ch); return `<tr><td>${d}</td><td style="font-family:var(--mono);font-size:.85rem">${s}</td><td><b>${tt}</b></td><td>${nm(108 - tt)}</td></tr>`; }).join("") + `</tbody>`;
   // klawiatura fortepianu A-1..C7 (MIDI 21-108), przewijana, z regulowana szerokoscia klawiszy
   const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
-  function keyboard(kb, kbin, kbw, onKey) {
-    let on = new Set(), off = null;
+  // szerokosc klawiszy: dwa palce (rozsun/zsun), prawy przycisk myszy + ruch w bok, gest szczypania na gladziku (ctrl + kolko)
+  function keyboard(kb, kbin, onKey) {
+    let on = new Set(), off = null, W = 22, anchor = null;
+    const WMIN = 12, WMAX = 48;
     function apply() { kbin.querySelectorAll("button").forEach(b => { const m = +b.dataset.m, o = on.has(m);
       b.classList.toggle("on", o); b.classList.toggle("off", !!off && !off.has(m)); b.setAttribute("aria-pressed", o); }); }
     function build() {
-      const W = +kbw.value, centerFrac = kb.scrollWidth ? (kb.scrollLeft + kb.clientWidth / 2) / kb.scrollWidth : null;
-      kbin.textContent = ""; let wi = 0;
-      for (let m = 21; m <= 108; m++) {
+      const ax = anchor === null ? kb.clientWidth / 2 : anchor, centerFrac = kb.scrollWidth ? (kb.scrollLeft + ax) / kb.scrollWidth : null;
+      // klawisze tworzone raz; przy zmianie szerokosci tylko przestawiane (dotyk nie traci celu)
+      if (!kbin.children.length) for (let m = 21; m <= 108; m++) {
         const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.setAttribute("aria-label", nm(m));
-        if (isBlack(m)) { b.className = "b"; b.style.left = (wi * W - W * 0.32) + "px"; b.style.width = (W * 0.64) + "px"; }
-        else { b.className = "w"; b.style.left = (wi * W) + "px"; b.style.width = W + "px"; if (m % 12 === 0) b.textContent = nm(m); wi++; }
-        kbin.append(b);
+        b.className = isBlack(m) ? "b" : "w"; if (!isBlack(m) && m % 12 === 0) b.textContent = nm(m); kbin.append(b); }
+      let wi = 0;
+      for (const b of kbin.children) {
+        if (b.className.startsWith("b")) { b.style.left = (wi * W - W * 0.32) + "px"; b.style.width = (W * 0.64) + "px"; }
+        else { b.style.left = (wi * W) + "px"; b.style.width = W + "px"; wi++; }
       }
       kbin.style.width = (wi * W) + "px"; kbin.style.setProperty("--bw", (W * 0.64 - 3) + "px"); apply();
       if (centerFrac === null || !isFinite(centerFrac)) { const c3 = kbin.querySelector('[data-m="60"]'); kb.scrollLeft = c3.offsetLeft - kb.clientWidth / 2 + W / 2; }
-      else kb.scrollLeft = centerFrac * kb.scrollWidth - kb.clientWidth / 2;
+      else kb.scrollLeft = centerFrac * kb.scrollWidth - ax;
     }
+    const zoom = (nw, clientX) => { nw = Math.max(WMIN, Math.min(WMAX, nw)); if (Math.abs(nw - W) < 0.05) return;
+      W = nw; anchor = clientX - kb.getBoundingClientRect().left; build(); anchor = null; };
+    let p0 = null, w0 = W;
+    const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => (t[0].clientX + t[1].clientX) / 2;
+    kb.addEventListener("touchstart", e => { if (e.touches.length === 2) { p0 = dist(e.touches); w0 = W; e.preventDefault(); } }, {passive: false});
+    kb.addEventListener("touchmove", e => { if (p0 !== null && e.touches.length === 2) { e.preventDefault(); zoom(w0 * dist(e.touches) / p0, mid(e.touches)); } }, {passive: false});
+    kb.addEventListener("touchend", e => { if (e.touches.length < 2) p0 = null; });
+    kb.addEventListener("gesturestart", e => e.preventDefault());
+    let rx = null;
+    kb.addEventListener("contextmenu", e => e.preventDefault());
+    kb.addEventListener("pointerdown", e => { if (e.button === 2) { rx = e.clientX; w0 = W; try { kb.setPointerCapture(e.pointerId); } catch (_) {} } });
+    kb.addEventListener("pointermove", e => { if (rx !== null) zoom(w0 * Math.pow(2, (e.clientX - rx) / 150), rx); });
+    kb.addEventListener("pointerup", e => { if (e.button === 2) rx = null; });
+    kb.addEventListener("wheel", e => { if (!e.ctrlKey) return; e.preventDefault(); zoom(W * Math.exp(-e.deltaY / 100), e.clientX); }, {passive: false});
     kbin.addEventListener("click", e => { const b = e.target.closest("button"); if (b) onKey(+b.dataset.m); });
-    kbw.addEventListener("input", build);
     build();
     return { set(o, f) { on = new Set(o || []); off = f ? new Set(f) : null; apply(); } };
   }
   // kalkulator: klik = dodaj/usun dzwiek, gra go i od razu liczy napiecie
-  const ckb = keyboard(document.getElementById("kb"), document.getElementById("kbin"), document.getElementById("kbw"), m => {
+  const ckb = keyboard(document.getElementById("kb"), document.getElementById("kbin"), m => {
     let ch = [];
     try { ch = [...new Set(parse(tin.value))]; } catch (err) { ch = []; }
     if (ch.includes(m)) ch = ch.filter(x => x !== m); else { ch.push(m); play([m]); }
@@ -623,7 +641,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // klik klawisza: niebieski (wygasa jak dzwiek), gra i ustawia srodek krzywej Gaussa
   let glissDone = false;
   const setCentre = (m, sound) => { document.getElementById("mc").value = nm(m); mcalc(false, false); if (sound) flashCtr(m, false); };
-  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => { if (!glissDone) setCentre(m, true); });
+  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), m => { if (!glissDone) setCentre(m, true); });
   // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
   for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
   mcalc(false, false);
@@ -671,7 +689,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   { let gl = false, start = null, last = null, moved = false, timer = null, p0 = null;
     const keyAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest("#mkbin button"); return b ? +b.dataset.m : null; };
     const begin = e => { gl = true; last = start; setCentre(start, false); flashCtr(start, false, true); };
-    mkbinEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b) return;
+    mkbinEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b || e.button !== 0) return;
       start = +b.dataset.m; last = null; moved = false; gl = false; glissDone = false; p0 = [e.clientX, e.clientY];
       if (e.pointerType === "touch") timer = setTimeout(begin, 120); else { e.preventDefault(); begin(e); } });
     mkbinEl.addEventListener("pointermove", e => { if (start === null) return;
@@ -682,7 +700,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       gl = false; start = null; };
     window.addEventListener("pointerup", stop); window.addEventListener("pointercancel", stop);
     // gdy gramy palcem, strona i klawiatura sie nie przewijaja
-    mkbEl.addEventListener("touchmove", e => { if (gl) e.preventDefault(); }, {passive: false}); }
+    mkbEl.addEventListener("touchmove", e => { if (gl) e.preventDefault(); }, {passive: false});
+    // drugi palec = zmiana szerokosci klawiszy, nie granie
+    mkbEl.addEventListener("touchstart", e => { if (e.touches.length > 1) { clearTimeout(timer); if (start !== null) release(); gl = false; start = null; glissDone = true; setTimeout(() => glissDone = false, 400); } }); }
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
