@@ -113,7 +113,8 @@ p{max-width:42rem;margin:0 0 14px}
 .drag{touch-action:none;cursor:ns-resize}
 .kbin button.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important;z-index:4}
 /* niebieski klawisz srodka wygasa razem z dzwiekiem (ok. 3 s) */
-.kbin button.fade{transition:background-color 3s cubic-bezier(.12,.62,.3,1),border-color 3s cubic-bezier(.12,.62,.3,1),color 3s cubic-bezier(.12,.62,.3,1)}
+.kbin button.fade{transition:background-color .6s ease-out,border-color .6s ease-out,color .6s ease-out}
+#mkbin button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #swheel .hit{fill:transparent;cursor:pointer}
 #swheel{touch-action:none}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
@@ -615,8 +616,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
   mout.addEventListener("toggle", e => { if (e.target.id === "mlist") mListOpen = e.target.open; }, true);
   // klik klawisza: niebieski (wygasa jak dzwiek), gra i ustawia srodek krzywej Gaussa
-  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => {
-    const mc = document.getElementById("mc"); mc.value = nm(m); mcalc(false, false); flashCtr(m, false); });
+  let glissDone = false;
+  const setCentre = (m, sound) => { document.getElementById("mc").value = nm(m); mcalc(false, false); if (sound) flashCtr(m, false); };
+  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => { if (!glissDone) setCentre(m, true); });
   // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
   for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
   mcalc(false, false);
@@ -648,12 +650,30 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const k = mkbinEl.querySelector(`[data-m="${m}"]`); if (!k) return;
     clearTimeout(k._fade); k.classList.remove("fade"); k.classList.add("ctr");
     void k.offsetWidth; k.classList.add("fade"); k.classList.remove("ctr");
-    k._fade = setTimeout(() => k.classList.remove("fade"), 3100);
+    k._fade = setTimeout(() => k.classList.remove("fade"), 700);
     play([m]);
     if (follow) { const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; }
   }
   const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; } if (m !== undefined) flashCtr(m, true); };
   dragField(document.getElementById("mc"), noteStep, showCtr);
+  // granie po klawiaturze matrycy: mysz – wcisnij i przeciagnij; palec – przytrzymaj chwile i przesun
+  // (szybkie przesuniecie palcem przewija klawiature). Przesuwanie tylko gra; stukniecie (lub wcisniecie bez
+  // zjechania na inny klawisz) ustawia srodek krzywej.
+  { let gl = false, start = null, last = null, moved = false, timer = null, p0 = null;
+    const keyAt = e => { const el = document.elementFromPoint(e.clientX, e.clientY); const b = el && el.closest("#mkbin button"); return b ? +b.dataset.m : null; };
+    const begin = e => { gl = true; last = start; flashCtr(start, false); };
+    mkbinEl.addEventListener("pointerdown", e => { const b = e.target.closest("button"); if (!b) return;
+      start = +b.dataset.m; last = null; moved = false; gl = false; glissDone = false; p0 = [e.clientX, e.clientY];
+      if (e.pointerType === "touch") timer = setTimeout(begin, 220); else { e.preventDefault(); begin(e); } });
+    mkbinEl.addEventListener("pointermove", e => { if (start === null) return;
+      if (!gl) { if (Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) clearTimeout(timer); return; }
+      const m = keyAt(e); if (m !== null && m !== last) { last = m; moved = true; flashCtr(m, false); } });
+    const stop = e => { clearTimeout(timer);
+      if (e.type === "pointerup" && gl) { glissDone = true; if (!moved) setCentre(start, false); setTimeout(() => glissDone = false, 400); }
+      gl = false; start = null; };
+    window.addEventListener("pointerup", stop); window.addEventListener("pointercancel", stop);
+    // gdy gramy palcem, strona i klawiatura sie nie przewijaja
+    mkbEl.addEventListener("touchmove", e => { if (gl) e.preventDefault(); }, {passive: false}); }
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
