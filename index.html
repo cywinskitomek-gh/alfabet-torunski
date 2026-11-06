@@ -153,6 +153,7 @@ svg.staff .ct.out .nh,svg.staff .ct.out .ac{fill:#d0675a} svg.staff .ct.out .lg{
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
 @media (max-width:760px){.cres{grid-template-columns:1fr}}
 .cwheel{width:100%;max-width:300px;display:block}
+#mwheel{touch-action:none;cursor:pointer}
 .mres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:24px;align-items:start}
 @media (max-width:760px){.mres{grid-template-columns:1fr}}
 .spiral{font-size:.9rem;color:var(--muted);margin:8px 0 0}
@@ -766,6 +767,15 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     miniWheel(document.getElementById("mwheel"), tt, pick && real !== tt ? real : null);
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
+  // kolo przy matrycy: dotkniecie/przeciaganie ustawia tension (113–244) i kasuje wynik losowania
+  { let wd = false;
+    const tAt = e => { const w = document.getElementById("mwheel"); if (!w) return null; const r = w.getBoundingClientRect(), k = r.width / 312,
+        x = e.clientX - (r.left + 156 * k), y = e.clientY - (r.top + 156 * k); if (Math.hypot(x, y) < 20 * k) return null;
+      const dg = ((Math.atan2(y, x) * 180 / Math.PI + 90) % 360 + 360) % 360; return lo + Math.round(dg * n / 360) % n; };
+    const setT = e => { const t = tAt(e); const f = document.getElementById("min"); if (t !== null && +f.value !== t) { f.value = t; mcalc(false, false); } };
+    mout.addEventListener("pointerdown", e => { if (!e.target.closest("#mwheel")) return; wd = true; e.preventDefault(); try { mout.setPointerCapture(e.pointerId); } catch (_) {} setT(e); });
+    mout.addEventListener("pointermove", e => { if (wd) setT(e); });
+    mout.addEventListener("pointerup", () => wd = false); mout.addEventListener("pointercancel", () => wd = false); }
   // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
   mout.addEventListener("toggle", e => { if (e.target.id === "mlist") mListOpen = e.target.open; }, true);
   // klik klawisza: niebieski (wygasa jak dzwiek), gra i ustawia srodek krzywej Gaussa
