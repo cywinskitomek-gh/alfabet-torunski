@@ -107,15 +107,15 @@ p{max-width:42rem;margin:0 0 14px}
 #mkbin{height:132px}
 .mkrow{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .mkrow .kb{flex:1 1 280px;min-width:0}
-#mstaff{flex:0 0 112px;width:112px;height:auto;color:var(--ink)}
-@media (max-width:600px){#mstaff{order:2;flex-basis:96px;width:96px;margin:0 auto}}
-#mstaff .sl{stroke:var(--muted);stroke-width:1.6;opacity:.75}
-#mstaff .cl{fill:none;stroke:var(--muted);stroke-width:3.4;stroke-linecap:round;opacity:.8}
-#mstaff .cld,#mstaff .clf{fill:var(--muted);opacity:.8}
-#mstaff .lg{stroke:var(--ink);stroke-width:1.8}
-#mstaff .nh{fill:var(--ink)} #mstaff .ac{fill:var(--ink);font:28px/1 serif}
-#mstaff .pk .nh,#mstaff .pk .ac{fill:#d6a024} #mstaff .pk .lg,#mstaff .st{stroke:#d6a024}
-#mstaff .ct .nh,#mstaff .ct .ac{fill:#5aa9f0} #mstaff .ct .lg{stroke:#5aa9f0}
+svg.staff{flex:0 0 112px;width:112px;height:auto;color:var(--ink)}
+@media (max-width:600px){svg.staff{order:2;flex-basis:96px;width:96px;margin:0 auto}}
+svg.staff .sl{stroke:var(--muted);stroke-width:1.6;opacity:.75}
+svg.staff .cl{fill:none;stroke:var(--muted);stroke-width:3.4;stroke-linecap:round;opacity:.8}
+svg.staff .cld,svg.staff .clf{fill:var(--muted);opacity:.8}
+svg.staff .lg{stroke:var(--ink);stroke-width:1.8}
+svg.staff .nh{fill:var(--ink)} svg.staff .ac{fill:var(--ink);font:28px/1 serif}
+svg.staff .pk .nh,svg.staff .pk .ac{fill:#d6a024} svg.staff .pk .lg,svg.staff .st{stroke:#d6a024}
+svg.staff .ct .nh,svg.staff .ct .ac{fill:#5aa9f0} svg.staff .ct .lg{stroke:#5aa9f0}
 #mkbin .sstrip{position:absolute;left:0;right:0;top:112px;height:20px;touch-action:none;cursor:ew-resize}
 #mkbin .sbar{position:absolute;top:118px;height:9px;border-radius:5px;background:rgba(90,169,240,.42);border:1px solid #5aa9f0;box-sizing:border-box;pointer-events:none}
 #mkbin .sbar i{position:absolute;top:-3px;width:3px;height:13px;margin-left:-1.5px;background:#5aa9f0;border-radius:2px}
@@ -292,7 +292,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     </form>
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
       <div class="field" style="flex:1 1 100%;min-width:0"><label id="kblab">Klawiatura: klawisz dodaje dźwięk, ponowne kliknięcie go usuwa</label>
-        <div class="kb" id="kb" aria-labelledby="kblab"><div class="kbin" id="kbin"></div></div></div>
+        <div class="mkrow"><svg id="cstaff" class="staff" viewBox="0 30 230 520" role="img" aria-label="Zapis nutowy współbrzmienia"></svg>
+        <div class="kb" id="kb" aria-labelledby="kblab"><div class="kbin" id="kbin"></div></div></div></div>
     </div>
     <div id="tout" aria-live="polite"></div>
   </div>
@@ -321,7 +322,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     </form>
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
       <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: czerwone klawisze są poza matrycą, złote kropki to wylosowane dźwięki</label>
-        <div class="mkrow"><svg id="mstaff" viewBox="0 30 230 520" role="img" aria-label="Zapis nutowy: wylosowane dźwięki i środek krzywej"></svg>
+        <div class="mkrow"><svg id="mstaff" class="staff" viewBox="0 30 230 520" role="img" aria-label="Zapis nutowy: wylosowane dźwięki i środek krzywej"></svg>
         <div class="kb" id="mkb" aria-labelledby="mkblab"><div class="kbin" id="mkbin"></div></div></div></div>
     </div>
     <div id="mout" aria-live="polite"></div>
@@ -553,6 +554,41 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const dec = d => { for (let b = 0; 19 * b <= d; b++) if ((d - 19 * b) % 12 === 0) return [(d - 19 * b) / 12, b]; };
   const words = (a, b) => [a ? `${a} okt.` : "", b ? `${b} duodec.` : ""].filter(Boolean).join(" + ") || "fundament";
   const letterOf = t => { const tt = lo + (((t - lo) % n) + n) % n; let k = Math.floor((tt - lo + 3) / 6); const off = tt - lo - 6 * k; return [k % 22, off]; };
+  // zapis nutowy jak w edytorze chord OM: 4 pieciolinie (G 15ma, G, F, F 15mb), wspolne C3 miedzy srodkowymi;
+  // pozycja diatoniczna d = 7·oktawa + stopien (C3: d = 21), y = 292 − 9·(d − 23), odstep linii 18
+  const STEP = [[0, ""], [0, "♯"], [1, ""], [2, "♭"], [2, ""], [3, ""], [3, "♯"], [4, ""], [5, "♭"], [5, ""], [6, "♭"], [6, ""]];
+  const dOf = m => 7 * (Math.floor(m / 12) - 2) + STEP[((m % 12) + 12) % 12][0], yOf = d => 292 - 9 * (d - 23);
+  const STAFF = [37, 23, 11, -3], GAPS = [[31, 37], [19, 23], [5, 11]];
+  function ledgers(d) { const L = [];
+    if (d > 45) for (let p = 47; p <= d; p += 2) L.push(p);
+    else if (d < -3) for (let p = -5; p >= d; p -= 2) L.push(p);
+    else for (const [lo, hi] of GAPS) if (d > lo && d < hi) {
+      if (d <= lo + (hi - lo) / 2) { for (let p = lo + 2; p <= d; p += 2) L.push(p); } else { for (let p = hi - 2; p >= d; p -= 2) L.push(p); } }
+    return L; }
+  function staffSvg(svg, ch, c) {
+    let o = "";
+    for (const b of STAFF) for (let i = 0; i < 5; i++) { const y = yOf(b + 2 * i); o += `<line class="sl" x1="4" x2="226" y1="${y}" y2="${y}"/>`; }
+    const GP = "M31.5,-76.6 L30.4,-76.3 L28.4,-75.2 L27.1,-74.1 L25.6,-72.5 L23.2,-68.6 L22.1,-66.1 L21.2,-63.3 L20.0,-57.9 L19.7,-55.2 L19.8,-53.9 L19.6,-52.7 L19.8,-47.5 L20.8,-40.1 L20.7,-39.6 L18.2,-37.2 L17.6,-36.1 L16.3,-35.7 L10.9,-30.4 L7.8,-26.9 L5.6,-24.0 L2.8,-19.2 L2.6,-18.2 L1.6,-16.6 L0.8,-13.7 L0.2,-10.6 L0.0,-7.7 L0.2,-5.5 L1.1,-0.5 L1.8,0.3 L1.9,1.6 L3.8,5.4 L5.7,8.1 L7.5,10.2 L9.1,11.7 L11.4,13.4 L13.9,14.8 L15.9,15.7 L18.7,16.6 L21.8,17.1 L22.7,17.9 L25.3,18.0 L26.2,17.1 L27.5,16.9 L28.0,17.2 L28.4,18.1 L28.4,19.4 L29.5,25.9 L29.9,29.7 L29.8,33.7 L29.3,36.0 L28.3,38.3 L27.0,39.9 L25.3,41.2 L23.9,41.9 L22.2,42.5 L20.6,42.8 L18.9,42.9 L17.4,42.7 L15.8,42.2 L14.6,41.5 L13.6,40.4 L13.5,40.0 L13.7,39.8 L15.8,39.6 L16.9,39.3 L18.0,38.6 L19.6,37.0 L20.4,35.1 L20.6,32.7 L20.1,30.3 L18.9,28.4 L17.0,26.9 L15.8,26.4 L14.5,26.2 L13.2,26.2 L11.7,26.6 L10.4,27.4 L9.2,28.4 L8.2,29.7 L7.3,31.3 L6.7,33.7 L6.7,35.8 L7.3,38.1 L8.4,40.1 L10.0,41.8 L12.6,43.6 L14.9,44.5 L17.7,45.1 L21.4,45.1 L23.5,44.7 L25.0,44.1 L26.7,43.3 L28.3,42.1 L29.4,41.0 L30.7,39.2 L31.4,37.7 L32.0,35.8 L32.3,33.4 L32.3,30.6 L30.8,19.7 L30.8,18.4 L30.5,17.3 L30.5,16.3 L30.9,15.9 L33.4,14.9 L35.6,13.7 L37.8,11.9 L39.1,10.4 L40.6,8.2 L41.7,5.7 L42.3,3.5 L42.8,0.5 L42.6,-3.5 L41.9,-6.6 L40.7,-9.6 L39.6,-11.4 L38.4,-13.1 L35.8,-15.4 L32.9,-17.0 L32.4,-17.9 L26.5,-17.9 L26.0,-18.2 L25.8,-18.7 L24.5,-29.6 L24.8,-30.1 L28.3,-33.6 L30.0,-35.7 L30.8,-36.3 L31.2,-37.2 L33.6,-41.4 L35.0,-44.6 L36.0,-47.5 L37.6,-54.1 L37.6,-61.3 L37.3,-64.3 L36.7,-67.2 L35.5,-70.7 L34.1,-73.7 L32.6,-75.8ZM27.5,-9.5 L28.9,-9.3 L30.7,-8.7 L32.6,-7.7 L33.9,-6.6 L35.1,-5.3 L35.9,-4.1 L36.8,-2.4 L37.3,-0.5 L37.8,0.3 L37.7,3.1 L37.3,5.6 L36.6,7.6 L35.9,9.2 L34.9,10.6 L33.5,12.0 L32.1,13.0 L30.5,13.7 L30.1,13.5 L29.9,13.0 L28.4,1.7 L28.4,0.4 L28.0,-0.6 L27.0,-8.9 L27.1,-9.3ZM21.9,-27.8 L22.2,-27.7 L22.4,-27.3 L23.4,-19.1 L23.3,-17.9 L22.7,-17.1 L20.2,-15.8 L18.5,-14.5 L16.8,-12.8 L15.7,-11.4 L14.6,-9.5 L13.6,-7.4 L13.0,-4.6 L12.8,-2.8 L13.1,-0.6 L13.6,0.3 L13.6,1.4 L14.5,3.3 L15.5,4.7 L16.8,6.2 L18.5,7.5 L20.6,8.6 L21.3,8.8 L21.8,8.8 L22.1,8.4 L22.0,8.0 L19.5,6.2 L17.9,4.0 L17.0,1.7 L16.9,-1.5 L17.3,-3.1 L18.0,-4.4 L19.9,-6.7 L21.3,-7.9 L22.6,-8.7 L24.1,-9.2 L24.7,-9.0 L25.8,-0.7 L26.2,0.3 L26.1,1.5 L27.7,14.0 L27.5,14.4 L27.1,14.6 L22.2,15.1 L18.5,14.5 L15.4,13.4 L12.6,12.0 L10.1,9.9 L7.9,7.4 L6.2,4.6 L5.1,1.5 L5.1,0.4 L4.7,-0.6 L4.7,-1.6 L4.7,-4.5 L5.6,-8.5 L6.7,-11.4 L8.3,-14.4 L10.5,-17.6 L11.7,-18.2 L12.3,-19.4 L15.2,-22.4 L19.0,-25.7ZM33.0,-65.7 L33.9,-65.1 L34.5,-64.3 L34.9,-63.3 L35.1,-61.6 L34.7,-58.2 L33.6,-54.2 L30.4,-49.0 L28.0,-45.7 L25.1,-42.8 L23.6,-41.6 L23.0,-41.5 L22.6,-42.2 L22.2,-44.5 L22.0,-46.2 L22.1,-49.5 L22.7,-52.9 L24.5,-58.6 L26.6,-62.5 L28.4,-64.6 L29.6,-65.4 L30.9,-65.9 L31.7,-66.0Z";
+    const G = y => `<path class="clf" fill-rule="evenodd" transform="translate(9 ${y})" d="${GP}"/>`;
+    const FP = "M43.7,4.6 L42.9,4.8 L42.3,5.2 L41.6,5.7 L41.3,6.2 L41.0,6.7 L40.8,7.6 L40.9,9.1 L41.4,10.2 L42.1,10.9 L43.0,11.4 L43.9,11.7 L45.2,11.6 L45.9,11.4 L46.5,11.1 L47.2,10.4 L47.5,10.0 L47.9,8.8 L48.0,7.7 L47.9,7.3 L47.7,6.7 L47.4,6.1 L46.7,5.3 L46.2,5.0 L45.1,4.6ZM43.8,-11.7 L43.0,-11.5 L42.4,-11.2 L41.4,-10.2 L41.0,-9.5 L40.9,-8.9 L40.9,-7.4 L41.0,-6.8 L41.4,-6.1 L42.0,-5.4 L42.5,-5.0 L43.1,-4.7 L43.7,-4.6 L45.0,-4.6 L45.9,-4.8 L46.5,-5.2 L47.0,-5.6 L47.5,-6.3 L47.8,-7.1 L48.0,-7.7 L47.9,-9.0 L47.7,-9.6 L47.3,-10.3 L46.7,-11.0 L46.3,-11.2 L45.6,-11.5 L45.0,-11.7ZM26.6,-15.1 L24.5,-15.9 L22.9,-16.3 L21.6,-16.6 L19.7,-16.8 L16.3,-16.8 L14.3,-16.5 L12.7,-16.2 L10.9,-15.5 L9.7,-14.9 L8.2,-14.0 L7.0,-13.1 L5.6,-11.7 L5.1,-11.1 L4.1,-9.7 L3.5,-8.4 L2.9,-6.8 L2.5,-5.2 L2.3,-3.7 L2.3,-1.8 L2.5,-0.3 L2.9,1.1 L3.2,2.1 L3.9,3.5 L4.5,4.4 L5.4,5.2 L6.6,5.9 L7.4,6.3 L8.5,6.6 L9.4,6.7 L11.0,6.6 L12.3,6.4 L13.8,5.8 L15.0,4.9 L15.8,4.0 L16.5,2.6 L16.8,1.6 L17.1,-0.1 L17.0,-2.0 L16.8,-3.2 L16.5,-4.0 L15.7,-5.4 L14.7,-6.3 L13.5,-7.1 L12.7,-7.4 L11.7,-7.7 L10.2,-7.7 L8.9,-7.4 L7.3,-6.7 L5.7,-5.5 L5.6,-5.9 L5.7,-7.0 L6.2,-8.6 L6.8,-9.6 L7.3,-10.3 L8.8,-11.7 L10.4,-12.8 L11.7,-13.5 L13.1,-14.0 L15.3,-14.4 L17.6,-14.4 L18.8,-14.3 L19.8,-14.0 L20.6,-13.7 L21.7,-13.2 L23.3,-11.9 L24.5,-10.4 L25.6,-8.6 L26.5,-6.3 L27.2,-3.3 L27.6,-0.2 L27.9,3.4 L27.8,6.9 L27.5,9.7 L27.2,11.8 L26.6,13.9 L25.7,16.4 L24.8,18.3 L23.6,20.5 L22.4,22.2 L20.6,24.5 L19.3,25.9 L17.4,27.7 L15.8,29.0 L13.8,30.6 L10.5,32.7 L8.4,33.8 L0.5,37.4 L0.0,37.9 L0.0,38.3 L0.4,38.5 L0.7,38.6 L1.5,38.5 L5.7,37.1 L10.3,35.3 L13.2,33.9 L16.4,32.2 L18.7,30.8 L21.0,29.3 L23.1,27.7 L25.3,25.9 L28.5,22.7 L29.6,21.4 L30.8,19.7 L32.1,17.8 L33.2,15.7 L34.2,13.3 L34.9,11.2 L35.5,9.3 L35.9,6.8 L36.1,4.1 L36.0,1.4 L35.8,-1.2 L35.5,-3.1 L35.1,-4.7 L34.4,-6.6 L33.6,-8.2 L32.4,-10.2 L31.0,-11.9 L29.7,-13.1 L28.3,-14.2Z";
+    const F = y => `<path class="clf" transform="translate(9 ${y})" d="${FP}"/>`;
+    o += G(yOf(39)) + G(yOf(25)) + F(yOf(17)) + F(yOf(3));
+    const note = (m, x, cls, col) => { const d = dOf(m), y = yOf(d), a = STEP[((m % 12) + 12) % 12][1];
+      let g = ledgers(d).map(p => `<line class="lg" x1="${x - 17}" x2="${x + 17}" y1="${yOf(p)}" y2="${yOf(p)}"/>`).join("");
+      g += `<ellipse class="nh" cx="${x}" cy="${y}" rx="11" ry="8" transform="rotate(-20 ${x} ${y})"/>`;
+      return [g, a, y]; };
+    if (c !== undefined) { const [g, a, y] = note(c, 112, "ct"); o += `<g class="ct">${g}${a ? `<text class="ac" x="${112 - 30}" y="${y + 9}">${a}</text>` : ""}</g>`; }
+    if (ch.length) {
+      const ns = [...new Set(ch)].sort((p, q) => p - q), x0 = 178; let prevD = null, prevCol = 1, acc = [], g = "", ys = [];
+      for (const m of ns) { const d = dOf(m); const col = (prevD !== null && d - prevD <= 1 && prevCol === 0) ? 1 : 0; prevD = d; prevCol = col;
+        const [gg, a, y] = note(m, x0 + col * 21, "pk"); g += gg; ys.push(y); if (a) acc.push([y, a]); }
+      // znaki chromatyczne: kolejne kolumny, gdy blizej niz 6 krokow
+      const cols = []; acc.sort((p, q) => p[0] - q[0]).forEach(([y, a]) => { let k = 0; while (cols[k] !== undefined && y - cols[k] < 54) k++; cols[k] = y;
+        g += `<text class="ac" x="${x0 - 32 - k * 14}" y="${y + 9}">${a}</text>`; });
+      g += `<line class="st" x1="${x0 + 10.5}" x2="${x0 + 10.5}" y1="${Math.max(...ys)}" y2="${Math.min(...ys) - 54}" stroke-width="2"/>`;
+      o += `<g class="pk">${g}</g>`; }
+    svg.innerHTML = o;
+  }
   const out = document.getElementById("tout"), tin = document.getElementById("tin");
   let lastCh = [], lastM = [];
   function calc(sound) {
@@ -560,6 +596,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     lastCh = [];
     try { ch = [...new Set(parse(tin.value))].sort((a, b) => a - b); } catch (e) { out.innerHTML = `<p class="err">${esc(e)}</p>`; return; }
     if (typeof ckb !== "undefined") ckb.set(ch);
+    staffSvg(document.getElementById("cstaff"), ch.filter(x => x >= 21 && x <= 108));
     if (!ch.length) { out.innerHTML = '<p class="muted">Kliknij klawisze albo wpisz dźwięki.</p>'; return; }
     const bad = ch.filter(x => x < 21 || x > 108);
     if (bad.length) { out.innerHTML = `<p class="err">Poza skalą fortepianu (A-1–C7, MIDI 21–108): ${bad.map(nm).join(", ")}</p>`; return; }
@@ -643,41 +680,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     return out.sort((a, b) => a - b); };
   const mout = document.getElementById("mout");
   let mkb = null, mM = [], mListOpen = true, sig = null;
-  // zapis nutowy jak w edytorze chord OM: 4 pieciolinie (G 15ma, G, F, F 15mb), wspolne C3 miedzy srodkowymi;
-  // pozycja diatoniczna d = 7·oktawa + stopien (C3: d = 21), y = 292 − 9·(d − 23), odstep linii 18
-  const STEP = [[0, ""], [0, "♯"], [1, ""], [2, "♭"], [2, ""], [3, ""], [3, "♯"], [4, ""], [5, "♭"], [5, ""], [6, "♭"], [6, ""]];
-  const dOf = m => 7 * (Math.floor(m / 12) - 2) + STEP[((m % 12) + 12) % 12][0], yOf = d => 292 - 9 * (d - 23);
-  const STAFF = [37, 23, 11, -3], GAPS = [[31, 37], [19, 23], [5, 11]];
-  function ledgers(d) { const L = [];
-    if (d > 45) for (let p = 47; p <= d; p += 2) L.push(p);
-    else if (d < -3) for (let p = -5; p >= d; p -= 2) L.push(p);
-    else for (const [lo, hi] of GAPS) if (d > lo && d < hi) {
-      if (d <= lo + (hi - lo) / 2) { for (let p = lo + 2; p <= d; p += 2) L.push(p); } else { for (let p = hi - 2; p >= d; p -= 2) L.push(p); } }
-    return L; }
-  function staffSvg(ch, c) {
-    let o = "";
-    for (const b of STAFF) for (let i = 0; i < 5; i++) { const y = yOf(b + 2 * i); o += `<line class="sl" x1="4" x2="226" y1="${y}" y2="${y}"/>`; }
-    const GP = "M31.5,-76.6 L30.4,-76.3 L28.4,-75.2 L27.1,-74.1 L25.6,-72.5 L23.2,-68.6 L22.1,-66.1 L21.2,-63.3 L20.0,-57.9 L19.7,-55.2 L19.8,-53.9 L19.6,-52.7 L19.8,-47.5 L20.8,-40.1 L20.7,-39.6 L18.2,-37.2 L17.6,-36.1 L16.3,-35.7 L10.9,-30.4 L7.8,-26.9 L5.6,-24.0 L2.8,-19.2 L2.6,-18.2 L1.6,-16.6 L0.8,-13.7 L0.2,-10.6 L0.0,-7.7 L0.2,-5.5 L1.1,-0.5 L1.8,0.3 L1.9,1.6 L3.8,5.4 L5.7,8.1 L7.5,10.2 L9.1,11.7 L11.4,13.4 L13.9,14.8 L15.9,15.7 L18.7,16.6 L21.8,17.1 L22.7,17.9 L25.3,18.0 L26.2,17.1 L27.5,16.9 L28.0,17.2 L28.4,18.1 L28.4,19.4 L29.5,25.9 L29.9,29.7 L29.8,33.7 L29.3,36.0 L28.3,38.3 L27.0,39.9 L25.3,41.2 L23.9,41.9 L22.2,42.5 L20.6,42.8 L18.9,42.9 L17.4,42.7 L15.8,42.2 L14.6,41.5 L13.6,40.4 L13.5,40.0 L13.7,39.8 L15.8,39.6 L16.9,39.3 L18.0,38.6 L19.6,37.0 L20.4,35.1 L20.6,32.7 L20.1,30.3 L18.9,28.4 L17.0,26.9 L15.8,26.4 L14.5,26.2 L13.2,26.2 L11.7,26.6 L10.4,27.4 L9.2,28.4 L8.2,29.7 L7.3,31.3 L6.7,33.7 L6.7,35.8 L7.3,38.1 L8.4,40.1 L10.0,41.8 L12.6,43.6 L14.9,44.5 L17.7,45.1 L21.4,45.1 L23.5,44.7 L25.0,44.1 L26.7,43.3 L28.3,42.1 L29.4,41.0 L30.7,39.2 L31.4,37.7 L32.0,35.8 L32.3,33.4 L32.3,30.6 L30.8,19.7 L30.8,18.4 L30.5,17.3 L30.5,16.3 L30.9,15.9 L33.4,14.9 L35.6,13.7 L37.8,11.9 L39.1,10.4 L40.6,8.2 L41.7,5.7 L42.3,3.5 L42.8,0.5 L42.6,-3.5 L41.9,-6.6 L40.7,-9.6 L39.6,-11.4 L38.4,-13.1 L35.8,-15.4 L32.9,-17.0 L32.4,-17.9 L26.5,-17.9 L26.0,-18.2 L25.8,-18.7 L24.5,-29.6 L24.8,-30.1 L28.3,-33.6 L30.0,-35.7 L30.8,-36.3 L31.2,-37.2 L33.6,-41.4 L35.0,-44.6 L36.0,-47.5 L37.6,-54.1 L37.6,-61.3 L37.3,-64.3 L36.7,-67.2 L35.5,-70.7 L34.1,-73.7 L32.6,-75.8ZM27.5,-9.5 L28.9,-9.3 L30.7,-8.7 L32.6,-7.7 L33.9,-6.6 L35.1,-5.3 L35.9,-4.1 L36.8,-2.4 L37.3,-0.5 L37.8,0.3 L37.7,3.1 L37.3,5.6 L36.6,7.6 L35.9,9.2 L34.9,10.6 L33.5,12.0 L32.1,13.0 L30.5,13.7 L30.1,13.5 L29.9,13.0 L28.4,1.7 L28.4,0.4 L28.0,-0.6 L27.0,-8.9 L27.1,-9.3ZM21.9,-27.8 L22.2,-27.7 L22.4,-27.3 L23.4,-19.1 L23.3,-17.9 L22.7,-17.1 L20.2,-15.8 L18.5,-14.5 L16.8,-12.8 L15.7,-11.4 L14.6,-9.5 L13.6,-7.4 L13.0,-4.6 L12.8,-2.8 L13.1,-0.6 L13.6,0.3 L13.6,1.4 L14.5,3.3 L15.5,4.7 L16.8,6.2 L18.5,7.5 L20.6,8.6 L21.3,8.8 L21.8,8.8 L22.1,8.4 L22.0,8.0 L19.5,6.2 L17.9,4.0 L17.0,1.7 L16.9,-1.5 L17.3,-3.1 L18.0,-4.4 L19.9,-6.7 L21.3,-7.9 L22.6,-8.7 L24.1,-9.2 L24.7,-9.0 L25.8,-0.7 L26.2,0.3 L26.1,1.5 L27.7,14.0 L27.5,14.4 L27.1,14.6 L22.2,15.1 L18.5,14.5 L15.4,13.4 L12.6,12.0 L10.1,9.9 L7.9,7.4 L6.2,4.6 L5.1,1.5 L5.1,0.4 L4.7,-0.6 L4.7,-1.6 L4.7,-4.5 L5.6,-8.5 L6.7,-11.4 L8.3,-14.4 L10.5,-17.6 L11.7,-18.2 L12.3,-19.4 L15.2,-22.4 L19.0,-25.7ZM33.0,-65.7 L33.9,-65.1 L34.5,-64.3 L34.9,-63.3 L35.1,-61.6 L34.7,-58.2 L33.6,-54.2 L30.4,-49.0 L28.0,-45.7 L25.1,-42.8 L23.6,-41.6 L23.0,-41.5 L22.6,-42.2 L22.2,-44.5 L22.0,-46.2 L22.1,-49.5 L22.7,-52.9 L24.5,-58.6 L26.6,-62.5 L28.4,-64.6 L29.6,-65.4 L30.9,-65.9 L31.7,-66.0Z";
-    const G = y => `<path class="clf" fill-rule="evenodd" transform="translate(9 ${y})" d="${GP}"/>`;
-    const FP = "M43.7,4.6 L42.9,4.8 L42.3,5.2 L41.6,5.7 L41.3,6.2 L41.0,6.7 L40.8,7.6 L40.9,9.1 L41.4,10.2 L42.1,10.9 L43.0,11.4 L43.9,11.7 L45.2,11.6 L45.9,11.4 L46.5,11.1 L47.2,10.4 L47.5,10.0 L47.9,8.8 L48.0,7.7 L47.9,7.3 L47.7,6.7 L47.4,6.1 L46.7,5.3 L46.2,5.0 L45.1,4.6ZM43.8,-11.7 L43.0,-11.5 L42.4,-11.2 L41.4,-10.2 L41.0,-9.5 L40.9,-8.9 L40.9,-7.4 L41.0,-6.8 L41.4,-6.1 L42.0,-5.4 L42.5,-5.0 L43.1,-4.7 L43.7,-4.6 L45.0,-4.6 L45.9,-4.8 L46.5,-5.2 L47.0,-5.6 L47.5,-6.3 L47.8,-7.1 L48.0,-7.7 L47.9,-9.0 L47.7,-9.6 L47.3,-10.3 L46.7,-11.0 L46.3,-11.2 L45.6,-11.5 L45.0,-11.7ZM26.6,-15.1 L24.5,-15.9 L22.9,-16.3 L21.6,-16.6 L19.7,-16.8 L16.3,-16.8 L14.3,-16.5 L12.7,-16.2 L10.9,-15.5 L9.7,-14.9 L8.2,-14.0 L7.0,-13.1 L5.6,-11.7 L5.1,-11.1 L4.1,-9.7 L3.5,-8.4 L2.9,-6.8 L2.5,-5.2 L2.3,-3.7 L2.3,-1.8 L2.5,-0.3 L2.9,1.1 L3.2,2.1 L3.9,3.5 L4.5,4.4 L5.4,5.2 L6.6,5.9 L7.4,6.3 L8.5,6.6 L9.4,6.7 L11.0,6.6 L12.3,6.4 L13.8,5.8 L15.0,4.9 L15.8,4.0 L16.5,2.6 L16.8,1.6 L17.1,-0.1 L17.0,-2.0 L16.8,-3.2 L16.5,-4.0 L15.7,-5.4 L14.7,-6.3 L13.5,-7.1 L12.7,-7.4 L11.7,-7.7 L10.2,-7.7 L8.9,-7.4 L7.3,-6.7 L5.7,-5.5 L5.6,-5.9 L5.7,-7.0 L6.2,-8.6 L6.8,-9.6 L7.3,-10.3 L8.8,-11.7 L10.4,-12.8 L11.7,-13.5 L13.1,-14.0 L15.3,-14.4 L17.6,-14.4 L18.8,-14.3 L19.8,-14.0 L20.6,-13.7 L21.7,-13.2 L23.3,-11.9 L24.5,-10.4 L25.6,-8.6 L26.5,-6.3 L27.2,-3.3 L27.6,-0.2 L27.9,3.4 L27.8,6.9 L27.5,9.7 L27.2,11.8 L26.6,13.9 L25.7,16.4 L24.8,18.3 L23.6,20.5 L22.4,22.2 L20.6,24.5 L19.3,25.9 L17.4,27.7 L15.8,29.0 L13.8,30.6 L10.5,32.7 L8.4,33.8 L0.5,37.4 L0.0,37.9 L0.0,38.3 L0.4,38.5 L0.7,38.6 L1.5,38.5 L5.7,37.1 L10.3,35.3 L13.2,33.9 L16.4,32.2 L18.7,30.8 L21.0,29.3 L23.1,27.7 L25.3,25.9 L28.5,22.7 L29.6,21.4 L30.8,19.7 L32.1,17.8 L33.2,15.7 L34.2,13.3 L34.9,11.2 L35.5,9.3 L35.9,6.8 L36.1,4.1 L36.0,1.4 L35.8,-1.2 L35.5,-3.1 L35.1,-4.7 L34.4,-6.6 L33.6,-8.2 L32.4,-10.2 L31.0,-11.9 L29.7,-13.1 L28.3,-14.2Z";
-    const F = y => `<path class="clf" transform="translate(9 ${y})" d="${FP}"/>`;
-    o += G(yOf(39)) + G(yOf(25)) + F(yOf(17)) + F(yOf(3));
-    const note = (m, x, cls, col) => { const d = dOf(m), y = yOf(d), a = STEP[((m % 12) + 12) % 12][1];
-      let g = ledgers(d).map(p => `<line class="lg" x1="${x - 17}" x2="${x + 17}" y1="${yOf(p)}" y2="${yOf(p)}"/>`).join("");
-      g += `<ellipse class="nh" cx="${x}" cy="${y}" rx="11" ry="8" transform="rotate(-20 ${x} ${y})"/>`;
-      return [g, a, y]; };
-    if (c !== undefined) { const [g, a, y] = note(c, 112, "ct"); o += `<g class="ct">${g}${a ? `<text class="ac" x="${112 - 30}" y="${y + 9}">${a}</text>` : ""}</g>`; }
-    if (ch.length) {
-      const ns = [...new Set(ch)].sort((p, q) => p - q), x0 = 178; let prevD = null, prevCol = 1, acc = [], g = "", ys = [];
-      for (const m of ns) { const d = dOf(m); const col = (prevD !== null && d - prevD <= 1 && prevCol === 0) ? 1 : 0; prevD = d; prevCol = col;
-        const [gg, a, y] = note(m, x0 + col * 21, "pk"); g += gg; ys.push(y); if (a) acc.push([y, a]); }
-      // znaki chromatyczne: kolejne kolumny, gdy blizej niz 6 krokow
-      const cols = []; acc.sort((p, q) => p[0] - q[0]).forEach(([y, a]) => { let k = 0; while (cols[k] !== undefined && y - cols[k] < 54) k++; cols[k] = y;
-        g += `<text class="ac" x="${x0 - 32 - k * 14}" y="${y + 9}">${a}</text>`; });
-      g += `<line class="st" x1="${x0 + 10.5}" x2="${x0 + 10.5}" y1="${Math.max(...ys)}" y2="${Math.min(...ys) - 54}" stroke-width="2"/>`;
-      o += `<g class="pk">${g}</g>`; }
-    document.getElementById("mstaff").innerHTML = o;
-  }
   // pasek sigmy: od lewej krawedzi klawisza srodek − σ do prawej krawedzi klawisza srodek + σ
   function sigBar() {
     const kbinE = document.getElementById("mkbin"), kbE = document.getElementById("mkb");
@@ -717,13 +719,13 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const ch = pick ? gaussPick(pool, k, c, s) : [], real = ch.length ? tension(ch) : null;
     mM = M; if (pick) { lastM = ch; if (sound) play(ch); } else lastM = [];
     if (mkb) mkb.set(ch, M);
-    sig = [Math.max(21, c - s), Math.min(108, c + s), c]; sigBar(); staffSvg(ch, c);
+    sig = [Math.max(21, c - s), Math.min(108, c + s), c]; sigBar(); staffSvg(document.getElementById("mstaff"), ch, c);
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
-    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · zakres wyboru dźwięków (środek krzywej ±σ): ${NT(c - s)}–${NT(c + s)}</div>
+    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · zakres wyboru dźwięków (środek krzywej ±σ): ${NT(Math.max(21, c - s))}–${NT(Math.min(108, c + s))}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
       <p class="outm"${M.includes(c) ? ' style="visibility:hidden"' : ""}>Środek krzywej ${nm(c).padEnd(3, "\u00a0")} jest spoza matrycy ${String(tt).padStart(3, "\u00a0")}.</p>
       <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
-      ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(NT).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${NT(c - s)}–${NT(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
+      ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(NT).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${NT(Math.max(21, c - s))}–${NT(Math.min(108, c + s))} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
