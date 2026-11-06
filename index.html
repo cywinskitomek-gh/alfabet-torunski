@@ -124,6 +124,8 @@ p{max-width:42rem;margin:0 0 14px}
 #mkbin .b.on{background:#22252b;color:#aaa}
 #mkbin button.on::after{content:"";position:absolute;left:50%;bottom:22px;width:var(--bw,12px);height:var(--bw,12px);transform:translateX(-50%);border-radius:50%;background:#e2ab2a;box-shadow:0 0 0 2px #94640c}
 #mkbin .b.on::after{bottom:6px}
+#mlist span.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important}
+#mlist span.fade{transition:background-color .3s ease-out,border-color .3s ease-out,color .3s ease-out}
 #mkbin button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #swheel .hit{fill:transparent;cursor:pointer}
 #swheel{touch-action:none}
@@ -655,7 +657,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
-      <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
+      <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
       ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${nm(c - s)}–${nm(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
@@ -694,14 +696,17 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const mkbEl = document.getElementById("mkb"), mkbinEl = document.getElementById("mkbin");
   // srodek krzywej: klawisz zapala sie na niebiesko, gra (takze spoza matrycy) i wygasa razem z dzwiekiem
   // hold: ostatni klawisz swieci, dopoki palec/mysz nie zostanie zwolniony (release)
-  let held = null;
-  const fadeKey = k => { void k.offsetWidth; k.classList.add("fade"); k.classList.remove("ctr"); clearTimeout(k._fade); k._fade = setTimeout(() => k.classList.remove("fade"), 400); };
-  const release = () => { if (held) { fadeKey(held); held = null; } };
+  // swieci klawisz i ten sam dzwiek w wykazie matrycy pod klawiatura
+  let held = null, heldS = null;
+  const fadeKey = k => { if (!k) return; void k.offsetWidth; k.classList.add("fade"); k.classList.remove("ctr"); clearTimeout(k._fade); k._fade = setTimeout(() => k.classList.remove("fade"), 400); };
+  const lit = k => { if (!k) return; clearTimeout(k._fade); k.classList.remove("fade"); k.classList.add("ctr"); };
+  const release = () => { fadeKey(held); fadeKey(heldS); held = heldS = null; };
   function flashCtr(m, follow, hold) {
     const k = mkbinEl.querySelector(`[data-m="${m}"]`); if (!k) return;
-    if (held && held !== k) fadeKey(held); held = null;
-    clearTimeout(k._fade); k.classList.remove("fade"); k.classList.add("ctr");
-    if (hold) held = k; else fadeKey(k);
+    const ks = mout.querySelector(`#mlist span[data-m="${m}"]`);
+    if (held && held !== k) fadeKey(held); if (heldS && heldS !== ks) fadeKey(heldS); held = heldS = null;
+    lit(k); lit(ks);
+    if (hold) { held = k; heldS = ks; } else { fadeKey(k); fadeKey(ks); }
     play([m]);
     if (follow) { const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; }
   }
