@@ -151,6 +151,8 @@ svg.staff .ct.out .nh,svg.staff .ct.out .ac{fill:#d0675a} svg.staff .ct.out .lg{
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
 @media (max-width:760px){.cres{grid-template-columns:1fr}}
 .cwheel{width:100%;max-width:300px;display:block}
+.mres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:24px;align-items:start}
+@media (max-width:760px){.mres{grid-template-columns:1fr}}
 .spiral{font-size:.9rem;color:var(--muted);margin:8px 0 0}
 @media (max-width:520px){.res{grid-template-columns:1fr}}
 .notation{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:12px 16px;margin:4px 0 22px;font-size:.95rem;max-width:42rem}
@@ -410,7 +412,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       e.setAttribute("fill", hsv(tHue(t), .72, .82)); e.setAttribute("fill-opacity", ".13"); svg.append(e); }
   }
   // male kolo w kalkulatorze: polozenie obliczonego napiecia, wycinek od grotu najblizszej litery
-  function miniWheel(svg, t) {
+  // t2: drugie napiecie (np. wylosowane policzone osobno) – przerywana wskazowka
+  function miniWheel(svg, t, t2) {
     svg.textContent = "";
     const cx = 150, Ra = 128, Rb = 142, Rl = 112, cs = getComputedStyle(document.documentElement);
     const ink = cs.getPropertyValue("--ink").trim(), mut = cs.getPropertyValue("--muted").trim(), bg = cs.getPropertyValue("--bg").trim();
@@ -431,9 +434,12 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const [px, py] = A(tt, Ra - 6);
     mk("line", {x1: cx, y1: cx, x2: px, y2: py, stroke: hsv(tHue(tt), .72, .82), "stroke-width": 3});
     mk("circle", {cx: px, cy: py, r: 5, fill: hsv(tHue(tt), .72, .82), stroke: bg, "stroke-width": 1.5});
+    if (t2 != null) { const u2 = lo + (((t2 - lo) % n) + n) % n, [qx, qy] = A(u2, Ra - 6);
+      mk("line", {x1: cx, y1: cx, x2: qx, y2: qy, stroke: hsv(tHue(u2), .72, .82), "stroke-width": 2.5, "stroke-dasharray": "6 4"});
+      mk("circle", {cx: qx, cy: qy, r: 4, fill: bg, stroke: hsv(tHue(u2), .72, .82), "stroke-width": 2}); }
     mk("circle", {cx, cy: cx, r: 3.5, fill: ink});
     const lab = mk("text", {x: cx, y: cx + 30, fill: mut, "font-size": 12, "font-family": "IBM Plex Mono, monospace", "text-anchor": "middle", "paint-order": "stroke", stroke: bg, "stroke-width": 4});
-    lab.textContent = tt === t ? `${t}` : `${t} → ${tt}`;
+    lab.textContent = (tt === t ? `${t}` : `${t} → ${tt}`) + (t2 != null ? ` · ${t2}` : "");
   }
   function drawSys() {
     sw.textContent = "";
@@ -727,8 +733,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · zakres wyboru dźwięków (środek krzywej ±σ): ${NT(Math.max(21, c - s))}–${NT(Math.min(108, c + s))}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
       <p class="outm${M.includes(c) ? " inm" : ""}">Środek krzywej ${nm(c).padEnd(3, "\u00a0")} jest ${M.includes(c) ? "z" : "spoza"} matrycy ${String(tt).padStart(3, "\u00a0")}.${M.includes(c) ? "\u00a0".repeat(4) : ""}</p>
-      <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
+      <div class="mres"><div><details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details></div><div><svg class="cwheel" id="mwheel" viewBox="-6 -6 312 312" role="img" aria-label="Napięcie matrycy na kole liter"></svg><p class="spiral">${pick && real !== tt ? `Pełna linia: matryca ${tt}; przerywana: wylosowane policzone osobno (${real}).` : `Matryca ${tt}${pick ? " (wylosowane policzone osobno też " + real + ")" : ""}.`} Najbliższa litera ${L[letterOf(tt)[0]]}${letterOf(tt)[1] ? (letterOf(tt)[1] > 0 ? " +" : " ") + letterOf(tt)[1] : ""}.</p></div></div>
       ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(NT).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${NT(Math.max(21, c - s))}–${NT(Math.min(108, c + s))} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
+    miniWheel(document.getElementById("mwheel"), tt, pick && real !== tt ? real : null);
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
