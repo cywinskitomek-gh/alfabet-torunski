@@ -108,8 +108,9 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .b{height:68px;background:#22252b;border:1px solid #000;color:#aaa;z-index:2}
 .kbin .w.on{background:#e8c66a;color:#1b1d22}
 .kbin .b.on{background:#c9a23e;color:#111}
-.kbin .w.off{background:#6f6c66;border-color:#55524d;color:#3f3d39}
-.kbin .b.off{background:#6f6c66;border-color:#55524d;color:#3f3d39}
+.kbin .w.off{background:#dca59d;border-color:#a56a62;color:#6e3a34}
+.kbin .b.off{background:#7c2d27;border-color:#4d1a16;color:#d7a19a}
+.drag{touch-action:none;cursor:ns-resize}
 #swheel .hit{fill:transparent;cursor:pointer}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
@@ -287,7 +288,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       <button type="button" class="play" data-play="m">▶ Odtwórz</button>
     </form>
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
-      <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: szare klawisze są poza matrycą, złote to wylosowane dźwięki</label>
+      <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: czerwone klawisze są poza matrycą, złote to wylosowane dźwięki</label>
         <div class="kb" id="mkb" aria-labelledby="mkblab"><div class="kbin" id="mkbin"></div></div></div>
       <div class="field" style="flex:0 1 240px"><label for="mkbw">Szerokość klawiszy</label><input id="mkbw" type="range" min="14" max="44" value="22" style="padding:0"></div>
     </div>
@@ -577,7 +578,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       let u = Math.random() * tot, i = 0; while (i < w.length - 1 && (u -= w[i]) >= 0) i++; out.push(items.splice(i, 1)[0]); }
     return out.sort((a, b) => a - b); };
   const mout = document.getElementById("mout");
-  let mkb = null, mM = [];
+  let mkb = null, mM = [], mListOpen = true;
   function mcalc(sound, pick = true) {
     const tt = Math.max(0, Math.min(285, parseInt(document.getElementById("min").value, 10) || 0));
     const k = Math.max(1, Math.min(24, parseInt(document.getElementById("mn").value, 10) || 1));
@@ -591,14 +592,38 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
-      <details><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
+      <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
       ${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(nm).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${nm(c - s)}–${nm(c + s)} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to napięcie; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}`;
   }
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
+  // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
+  mout.addEventListener("toggle", e => { if (e.target.id === "mlist") mListOpen = e.target.open; }, true);
   mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => { if (mM.includes(m)) play([m]); });
   // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
   for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
   mcalc(false, false);
+
+  // przytrzymaj i przeciagnij w gore/w dol: liczby rosna/maleja o 1, dzwiek przesuwa sie o pol tonu
+  function dragField(el, step) {
+    el.classList.add("drag"); el.title = "Przeciągnij w górę lub w dół, aby zmienić; stuknij, aby wpisać";
+    let y0 = null, used = 0, moved = false;
+    el.addEventListener("pointerdown", e => { y0 = e.clientY; used = 0; moved = false; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
+    el.addEventListener("pointermove", e => {
+      if (y0 === null) return;
+      const d = Math.trunc((y0 - e.clientY) / 10);
+      if (!moved && Math.abs(y0 - e.clientY) > 6) { moved = true; el.blur(); }
+      if (moved && d !== used) { step(el, d - used); used = d; el.dispatchEvent(new Event("input", {bubbles: true})); }
+      if (moved) e.preventDefault();
+    });
+    const end = e => { if (moved) { e.preventDefault(); el.blur(); el.dataset.dragged = "1"; setTimeout(() => delete el.dataset.dragged, 300); } y0 = null; };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("click", e => { if (el.dataset.dragged) { e.preventDefault(); el.blur(); } });
+    el.addEventListener("focus", () => { if (el.dataset.dragged) el.blur(); });
+  }
+  const numStep = (el, d) => { const lo2 = +el.min, hi2 = +el.max; el.value = Math.max(lo2, Math.min(hi2, (parseInt(el.value, 10) || 0) + d)); };
+  const noteStep = (el, d) => { let m; try { m = parse(el.value)[0]; } catch (_) { m = 60; } if (m === undefined) m = 60; el.value = nm(Math.max(21, Math.min(108, m + d))); };
+  for (const id of ["min", "mn", "ms"]) dragField(document.getElementById(id), numStep);
+  dragField(document.getElementById("mc"), noteStep);
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
