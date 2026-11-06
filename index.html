@@ -589,7 +589,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       let g = ledgers(d).map(p => `<line class="lg" x1="${x - 17}" x2="${x + 17}" y1="${yOf(p)}" y2="${yOf(p)}"/>`).join("");
       g += `<ellipse class="nh" cx="${x}" cy="${y}" rx="11" ry="8" transform="rotate(-20 ${x} ${y})"/>`;
       return [g, a, y]; };
-    if (c !== undefined) { const [g, a, y] = note(c, 112, "ct"); o += `<g class="ct${cOut ? " out" : ""}">${g}${a ? accSvg(a, 112 - 14, y) : ""}</g>`; }
+    if (c !== undefined) { const [g, a, y] = note(c, 88, "ct"); o += `<g class="ct${cOut ? " out" : ""}">${g}${a ? accSvg(a, 88 - 14, y) : ""}</g>`; }
     if (ch.length) {
       const ns = [...new Set(ch)].sort((p, q) => p - q), x0 = 178; let prevD = null, prevCol = 1, acc = [], g = "", ys = [];
       for (const m of ns) { const d = dOf(m); const col = (prevD !== null && d - prevD <= 1 && prevCol === 0) ? 1 : 0; prevD = d; prevCol = col;
