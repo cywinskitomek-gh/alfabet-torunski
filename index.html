@@ -112,7 +112,10 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .b.off{background:#9c352c;border-color:#62201a;color:#f2c3bc}
 .drag{touch-action:none;cursor:ns-resize}
 .kbin button.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important;z-index:4}
+/* niebieski klawisz srodka wygasa razem z dzwiekiem (ok. 3 s) */
+.kbin button.fade{transition:background-color 3s cubic-bezier(.12,.62,.3,1),border-color 3s cubic-bezier(.12,.62,.3,1),color 3s cubic-bezier(.12,.62,.3,1)}
 #swheel .hit{fill:transparent;cursor:pointer}
+#swheel{touch-action:none}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
 @media (max-width:760px){.cres{grid-template-columns:1fr}}
@@ -460,6 +463,18 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     [...L].map((c, k) => { const m = pcsAt(grot(k)).length;
       return `<tr><td><b style="color:${col(k)}">${label(c)}</b></td><td>${grot(k)}</td><td>${grot(opp(k))}</td><td style="color:${opCol(k)}">${L[opp(k)]}</td><td>${m}${scale(m) ? " · " + scale(m) : ""}<div class="muted" style="font-family:var(--mono);font-size:.78rem">${pcsAt(grot(k)).join(" ")}</div></td><td>${(P[c] || []).map(esc).join(", ") || '<span class="muted">w przygotowaniu</span>'}</td></tr>`; }).join("") + `</tbody>`;
   show(0);
+  // przeciaganie po kole: strzalka idzie za palcem, karta litery zmienia sie na zywo
+  { let drag = false;
+    const at = e => { const r = sw.getBoundingClientRect(), vb = sw.viewBox.baseVal, x = vb.x + (e.clientX - r.left) * vb.width / r.width - C, y = vb.y + (e.clientY - r.top) * vb.height / r.height - C;
+      return [Math.hypot(x, y), ((Math.atan2(y, x) * 180 / Math.PI + 90) % 360 + 360) % 360]; };
+    const pick = e => { const [rr, dg] = at(e); if (rr < 30) return; const k = Math.floor((dg * n / 360 + 3) / 6) % 22; if (k !== cur) show(k); };
+    let sy = null;
+    sw.addEventListener("pointerdown", e => { const [rr] = at(e);
+      if (rr > R2 + 12) { sy = e.clientY; return; }   // poza kolem (rogi, opisy): przewijanie strony
+      drag = true; try { sw.setPointerCapture(e.pointerId); } catch (_) {} pick(e); });
+    sw.addEventListener("pointermove", e => { if (drag) { pick(e); e.preventDefault(); } else if (sy !== null) { window.scrollBy(0, sy - e.clientY); sy = e.clientY; } });
+    const end = () => { drag = false; sy = null; };
+    sw.addEventListener("pointerup", end); sw.addEventListener("pointercancel", end); }
 
   // dzwiek: fala trojkatna jak w Szkicowniku nut; arpeggio w gore, kazdy dzwiek jak w fortepianie:
   // szybki atak, bez sustainu, wybrzmiewanie wykladnicze (ok. 4 s)
@@ -599,7 +614,9 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   document.getElementById("mform").addEventListener("submit", e => { e.preventDefault(); mcalc(true); });
   // lista dzwiekow matrycy: domyslnie rozwinieta, pamieta stan przy kolejnym losowaniu
   mout.addEventListener("toggle", e => { if (e.target.id === "mlist") mListOpen = e.target.open; }, true);
-  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => { if (mM.includes(m)) play([m]); });
+  // klik klawisza: niebieski (wygasa jak dzwiek), gra i ustawia srodek krzywej Gaussa
+  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), document.getElementById("mkbw"), m => {
+    const mc = document.getElementById("mc"); mc.value = nm(m); mcalc(false, false); flashCtr(m, false); });
   // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
   for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
   mcalc(false, false);
@@ -626,12 +643,17 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   for (const id of ["min", "mn", "ms"]) dragField(document.getElementById(id), numStep);
   // podczas przeciagania srodka krzywej: srodek widoczny na klawiaturze (niebieski klawisz), tylko w trakcie ruchu
   const mkbEl = document.getElementById("mkb"), mkbinEl = document.getElementById("mkbin");
-  const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; }
-    mkbinEl.querySelectorAll(".ctr").forEach(b => b.classList.remove("ctr"));
-    const k = mkbinEl.querySelector(`[data-m="${m}"]`); if (!k) return; k.classList.add("ctr");
-    const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; };
-  const hideCtr = () => mkbinEl.querySelectorAll(".ctr").forEach(b => b.classList.remove("ctr"));
-  dragField(document.getElementById("mc"), noteStep, showCtr, hideCtr);
+  // srodek krzywej: klawisz zapala sie na niebiesko, gra (takze spoza matrycy) i wygasa razem z dzwiekiem
+  function flashCtr(m, follow) {
+    const k = mkbinEl.querySelector(`[data-m="${m}"]`); if (!k) return;
+    clearTimeout(k._fade); k.classList.remove("fade"); k.classList.add("ctr");
+    void k.offsetWidth; k.classList.add("fade"); k.classList.remove("ctr");
+    k._fade = setTimeout(() => k.classList.remove("fade"), 3100);
+    play([m]);
+    if (follow) { const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; }
+  }
+  const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; } if (m !== undefined) flashCtr(m, true); };
+  dragField(document.getElementById("mc"), noteStep, showCtr);
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
