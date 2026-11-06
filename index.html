@@ -101,7 +101,6 @@ p{max-width:42rem;margin:0 0 14px}
 .res th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
 .err{color:#e8806e}
 .calc,.calc>*{min-width:0}
-.kbhint{margin:0;font-size:.85rem;color:var(--muted)}
 .kb{touch-action:pan-x;max-width:100%;position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 6px 4px;-webkit-overflow-scrolling:touch}
 .kbin{position:relative;height:112px}
 /* pasek sigmy pod klawiatura matrycy: srodek ± σ; strzalki, gdy pas wychodzi poza widoczny fragment */
@@ -276,7 +275,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
       <div class="field" style="flex:1 1 100%;min-width:0"><label id="kblab">Klawiatura: klawisz dodaje dźwięk, ponowne kliknięcie go usuwa</label>
         <div class="kb" id="kb" aria-labelledby="kblab"><div class="kbin" id="kbin"></div></div></div>
-      <p class="kbhint">Szerokość klawiszy: rozsuń lub zsuń dwoma palcami; myszą przeciągnij w bok z wciśniętym prawym przyciskiem (na gładziku: gest szczypania).</p>
     </div>
     <div id="tout" aria-live="polite"></div>
   </div>
@@ -306,7 +304,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     <div style="display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end">
       <div class="field" style="flex:1 1 100%;min-width:0"><label id="mkblab">Klawiatura: czerwone klawisze są poza matrycą, złote kropki to wylosowane dźwięki</label>
         <div class="kb" id="mkb" aria-labelledby="mkblab"><div class="kbin" id="mkbin"></div></div></div>
-      <p class="kbhint">Graj: przytrzymaj klawisz palcem i przesuń (myszą: wciśnij i przeciągnij); stuknięcie ustawia środek krzywej. Szerokość klawiszy: rozsuń lub zsuń dwoma palcami; myszą przeciągnij w bok z wciśniętym prawym przyciskiem (na gładziku: gest szczypania).</p>
     </div>
     <div id="mout" aria-live="polite"></div>
   </div>
