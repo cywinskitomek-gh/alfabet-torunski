@@ -104,6 +104,11 @@ p{max-width:42rem;margin:0 0 14px}
 .kbhint{margin:0;font-size:.85rem;color:var(--muted)}
 .kb{touch-action:pan-x;max-width:100%;position:relative;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 6px 4px;-webkit-overflow-scrolling:touch}
 .kbin{position:relative;height:112px}
+/* pasek sigmy pod klawiatura matrycy: srodek ± σ; strzalki, gdy pas wychodzi poza widoczny fragment */
+#mkbin{height:132px}
+#mkbin .sbar{position:absolute;top:118px;height:9px;border-radius:5px;background:rgba(90,169,240,.42);border:1px solid #5aa9f0;box-sizing:border-box;pointer-events:none}
+#mkbin .sbar i{position:absolute;top:-3px;width:3px;height:13px;margin-left:-1.5px;background:#5aa9f0;border-radius:2px}
+#mkbin .sarr{position:absolute;top:113px;font:700 15px/18px var(--mono);color:#5aa9f0;pointer-events:none;padding:0 3px;background:var(--bg);border-radius:4px}
 .kbin button{position:absolute;top:0;padding:0;border-radius:0 0 5px 5px;cursor:pointer;font:600 10px var(--mono);display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px}
 .kbin .w{height:110px;background:#ece9e2;border:1px solid #9a968e;color:#55524c;z-index:1}
 .kbin .b{height:68px;background:#22252b;border:1px solid #000;color:#aaa;z-index:2}
@@ -561,7 +566,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // klawiatura fortepianu A-1..C7 (MIDI 21-108), przewijana, z regulowana szerokoscia klawiszy
   const isBlack = m => [1, 3, 6, 8, 10].includes(((m % 12) + 12) % 12);
   // szerokosc klawiszy: dwa palce (rozsun/zsun), prawy przycisk myszy + ruch w bok, gest szczypania na gladziku (ctrl + kolko)
-  function keyboard(kb, kbin, onKey) {
+  function keyboard(kb, kbin, onKey, onLayout) {
     let on = new Set(), off = null, W = 22, anchor = null;
     const WMIN = 12, WMAX = 48;
     function apply() { kbin.querySelectorAll("button").forEach(b => { const m = +b.dataset.m, o = on.has(m);
@@ -569,17 +574,18 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     function build() {
       const ax = anchor === null ? kb.clientWidth / 2 : anchor, centerFrac = kb.scrollWidth ? (kb.scrollLeft + ax) / kb.scrollWidth : null;
       // klawisze tworzone raz; przy zmianie szerokosci tylko przestawiane (dotyk nie traci celu)
-      if (!kbin.children.length) for (let m = 21; m <= 108; m++) {
+      if (!kbin.querySelector("button")) for (let m = 21; m <= 108; m++) {
         const b = document.createElement("button"); b.type = "button"; b.dataset.m = m; b.setAttribute("aria-label", nm(m));
         b.className = isBlack(m) ? "b" : "w"; if (!isBlack(m) && m % 12 === 0) b.textContent = nm(m); kbin.append(b); }
       let wi = 0;
-      for (const b of kbin.children) {
+      for (const b of kbin.querySelectorAll("button")) {
         if (b.className.startsWith("b")) { b.style.left = (wi * W - W * 0.32) + "px"; b.style.width = (W * 0.64) + "px"; }
         else { b.style.left = (wi * W) + "px"; b.style.width = W + "px"; wi++; }
       }
       kbin.style.width = (wi * W) + "px"; kbin.style.setProperty("--bw", (W * 0.64 - 3) + "px"); apply();
       if (centerFrac === null || !isFinite(centerFrac)) { const c3 = kbin.querySelector('[data-m="60"]'); kb.scrollLeft = c3.offsetLeft - kb.clientWidth / 2 + W / 2; }
       else kb.scrollLeft = centerFrac * kb.scrollWidth - ax;
+      if (onLayout) onLayout();
     }
     const zoom = (nw, clientX) => { nw = Math.max(WMIN, Math.min(WMAX, nw)); if (Math.abs(nw - W) < 0.05) return;
       W = nw; anchor = clientX - kb.getBoundingClientRect().left; build(); anchor = null; };
@@ -618,7 +624,26 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       let u = Math.random() * tot, i = 0; while (i < w.length - 1 && (u -= w[i]) >= 0) i++; out.push(items.splice(i, 1)[0]); }
     return out.sort((a, b) => a - b); };
   const mout = document.getElementById("mout");
-  let mkb = null, mM = [], mListOpen = true;
+  let mkb = null, mM = [], mListOpen = true, sig = null;
+  // pasek sigmy: od lewej krawedzi klawisza srodek − σ do prawej krawedzi klawisza srodek + σ
+  function sigBar() {
+    const kbinE = document.getElementById("mkbin"), kbE = document.getElementById("mkb");
+    let bar = kbinE.querySelector(".sbar"), la = kbinE.querySelector(".sarr.l"), ra = kbinE.querySelector(".sarr.r");
+    if (!bar) { bar = document.createElement("div"); bar.className = "sbar"; bar.append(document.createElement("i"));
+      la = document.createElement("span"); la.className = "sarr l"; la.textContent = "◀";
+      ra = document.createElement("span"); ra.className = "sarr r"; ra.textContent = "▶"; kbinE.append(bar, la, ra); }
+    if (!sig) { bar.hidden = la.hidden = ra.hidden = true; return; }
+    const k = m => kbinE.querySelector(`button[data-m="${m}"]`), a = k(sig[0]), b = k(sig[1]), c = k(sig[2]);
+    if (!a || !b) return;
+    const x0 = a.offsetLeft, x1 = b.offsetLeft + b.offsetWidth;
+    bar.hidden = false; bar.style.left = x0 + "px"; bar.style.width = (x1 - x0) + "px";
+    bar.firstChild.style.left = (c ? c.offsetLeft + c.offsetWidth / 2 - x0 : 0) + "px";
+    const v0 = kbE.scrollLeft, v1 = v0 + kbE.clientWidth - 12;
+    la.hidden = !(x0 < v0 - 1 && x1 > v0); ra.hidden = !(x1 > v1 + 1 && x0 < v1);
+    // pas w calosci poza widokiem: strzalka po tej stronie, gdzie lezy
+    if (x1 <= v0) la.hidden = false; if (x0 >= v1) ra.hidden = false;
+    la.style.left = v0 + "px"; ra.style.left = (v1 - 8) + "px";
+  }
   function mcalc(sound, pick = true) {
     const tt = Math.max(0, Math.min(285, parseInt(document.getElementById("min").value, 10) || 0));
     const k = Math.max(1, Math.min(24, parseInt(document.getElementById("mn").value, 10) || 1));
@@ -629,6 +654,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const ch = pick ? gaussPick(pool, k, c, s) : [], real = ch.length ? tension(ch) : null;
     mM = M; if (pick) { lastM = ch; if (sound) play(ch); } else lastM = [];
     if (mkb) mkb.set(ch, M);
+    sig = [Math.max(21, c - s), Math.min(108, c + s), c]; sigBar();
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${nm(108 - tt)} · pas ${nm(c - s)}–${nm(c + s)}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
@@ -641,7 +667,8 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   // klik klawisza: niebieski (wygasa jak dzwiek), gra i ustawia srodek krzywej Gaussa
   let glissDone = false;
   const setCentre = (m, sound) => { document.getElementById("mc").value = nm(m); mcalc(false, false); if (sound) flashCtr(m, false); };
-  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), m => { if (!glissDone) setCentre(m, true); });
+  mkb = keyboard(document.getElementById("mkb"), document.getElementById("mkbin"), m => { if (!glissDone) setCentre(m, true); }, () => sigBar());
+  document.getElementById("mkb").addEventListener("scroll", sigBar, {passive: true});
   // po zmianie napiecia (lub srodka, sigmy): od razu nowa matryca na klawiaturze, losowanie dopiero po „Losuj”
   for (const id of ["min", "mc", "ms"]) document.getElementById(id).addEventListener("input", () => mcalc(false, false));
   mcalc(false, false);
