@@ -111,6 +111,7 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin .w.off{background:#d97e72;border-color:#9e463c;color:#5a1e18}
 .kbin .b.off{background:#9c352c;border-color:#62201a;color:#f2c3bc}
 .drag{touch-action:none;cursor:ns-resize}
+.kbin button.ctr{background:#5aa9f0!important;border-color:#1f6fb8!important;color:#0b2540!important;z-index:4}
 #swheel .hit{fill:transparent;cursor:pointer}
 .kbin button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .cres{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:26px;align-items:start}
@@ -604,7 +605,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   mcalc(false, false);
 
   // przytrzymaj i przeciagnij w gore/w dol: liczby rosna/maleja o 1, dzwiek przesuwa sie o pol tonu
-  function dragField(el, step) {
+  function dragField(el, step, onMove, onEnd) {
     el.classList.add("drag"); el.title = "Przeciągnij w górę lub w dół, aby zmienić; stuknij, aby wpisać";
     let y0 = null, used = 0, moved = false;
     el.addEventListener("pointerdown", e => { y0 = e.clientY; used = 0; moved = false; try { el.setPointerCapture(e.pointerId); } catch (_) {} });
@@ -612,10 +613,10 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       if (y0 === null) return;
       const d = Math.trunc((y0 - e.clientY) / 10);
       if (!moved && Math.abs(y0 - e.clientY) > 6) { moved = true; el.blur(); }
-      if (moved && d !== used) { step(el, d - used); used = d; el.dispatchEvent(new Event("input", {bubbles: true})); }
+      if (moved && d !== used) { step(el, d - used); used = d; el.dispatchEvent(new Event("input", {bubbles: true})); if (onMove) onMove(); }
       if (moved) e.preventDefault();
     });
-    const end = e => { if (moved) { e.preventDefault(); el.blur(); el.dataset.dragged = "1"; setTimeout(() => delete el.dataset.dragged, 300); } y0 = null; };
+    const end = e => { if (onEnd && moved) onEnd(); if (moved) { e.preventDefault(); el.blur(); el.dataset.dragged = "1"; setTimeout(() => delete el.dataset.dragged, 300); } y0 = null; };
     el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
     el.addEventListener("click", e => { if (el.dataset.dragged) { e.preventDefault(); el.blur(); } });
     el.addEventListener("focus", () => { if (el.dataset.dragged) el.blur(); });
@@ -623,7 +624,14 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   const numStep = (el, d) => { const lo2 = +el.min, hi2 = +el.max; el.value = Math.max(lo2, Math.min(hi2, (parseInt(el.value, 10) || 0) + d)); };
   const noteStep = (el, d) => { let m; try { m = parse(el.value)[0]; } catch (_) { m = 60; } if (m === undefined) m = 60; el.value = nm(Math.max(21, Math.min(108, m + d))); };
   for (const id of ["min", "mn", "ms"]) dragField(document.getElementById(id), numStep);
-  dragField(document.getElementById("mc"), noteStep);
+  // podczas przeciagania srodka krzywej: srodek widoczny na klawiaturze (niebieski klawisz), tylko w trakcie ruchu
+  const mkbEl = document.getElementById("mkb"), mkbinEl = document.getElementById("mkbin");
+  const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; }
+    mkbinEl.querySelectorAll(".ctr").forEach(b => b.classList.remove("ctr"));
+    const k = mkbinEl.querySelector(`[data-m="${m}"]`); if (!k) return; k.classList.add("ctr");
+    const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; };
+  const hideCtr = () => mkbinEl.querySelectorAll(".ctr").forEach(b => b.classList.remove("ctr"));
+  dragField(document.getElementById("mc"), noteStep, showCtr, hideCtr);
   matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { drawSys(); calc(false); });
 })();
 </script>
