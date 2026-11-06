@@ -23,7 +23,7 @@
 :root[data-theme="light"]{--bg:#f6f4ef; --bg2:#ece9e1; --ink:#1b1c20; --muted:#5f5c55; --line:#d9d5cb; --gold:#8a6d12; color-scheme:light}
 *{box-sizing:border-box}
 html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.6;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
   padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1040px;margin:0 auto}
 a{color:var(--ink);text-underline-offset:3px}
@@ -31,7 +31,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 header.hero{padding-block:clamp(40px,8vw,96px) 28px}
 .kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
 h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,8vw,5.4rem);line-height:.98;margin:0;letter-spacing:-.02em;text-wrap:balance}
-.lede{max-width:40rem;font-size:1.12rem;color:var(--ink);margin:22px 0 0}
+.lede{max-width:40rem;font-size:1.02rem;color:var(--ink);margin:22px 0 0}
 section{padding-block:56px;border-top:1px solid var(--line)}
 h2{font-family:var(--display);font-weight:500;font-size:clamp(1.6rem,3.4vw,2.2rem);margin:0 0 20px;letter-spacing:-.01em}
 p{max-width:42rem;margin:0 0 14px}
@@ -761,7 +761,6 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     sig = [Math.max(21, c - s), Math.min(108, c + s), c]; sigBar(); staffSvg(document.getElementById("mstaff"), ch, c, !M.includes(c));
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
     mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · zakres wyboru dźwięków (środek krzywej ±σ): ${NT(Math.max(21, c - s))}–${NT(Math.min(108, c + s))}</div>
-      ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
       <p class="outm${M.includes(c) ? " inm" : ""}">Środek krzywej ${nm(c).padEnd(3, "\u00a0")} jest ${M.includes(c) ? "z" : "spoza"} matrycy ${String(tt).padStart(3, "\u00a0")}.${M.includes(c) ? "\u00a0".repeat(4) : ""}</p>
       <div class="mres"><div><details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>${pick ? `<p style="margin:12px 0 0">Wylosowane: <b>${ch.map(NT).join(" ")}</b> · z matrycy ${tt} <span class="muted">(policzone osobno: ${real})</span></p>${ch.length < k ? `<p class="muted" style="margin:6px 0 0;font-size:.92rem">Wylosowano ${ch.length} z ${k} dźwięków: ${band.length ? `w pasie ${NT(Math.max(21, c - s))}–${NT(Math.min(108, c + s))} matryca ma tylko ${pool.length}` : "w pasie nie ma żadnego dźwięku matrycy, więc wzięto najbliższy środka"}. Dźwięki spoza pasa nie są przenoszone o oktawę, bo zmieniłoby to tension; aby dostać więcej, poszerz σ.</p>` : ""}` : ""}</div><div><svg class="cwheel" id="mwheel" viewBox="-6 -6 312 312" role="img" aria-label="Tension matrycy na kole liter"></svg><p class="spiral">${pick && real !== tt ? `Długa wskazówka: matryca ${tt}; krótka: wylosowane policzone osobno (${real}).` : `Matryca ${tt}${pick ? " (wylosowane policzone osobno też " + real + ")" : ""}.`} Najbliższa litera ${L[letterOf(tt)[0]]}${letterOf(tt)[1] ? (letterOf(tt)[1] > 0 ? " +" : " ") + letterOf(tt)[1] + " tension" : ""}.</p></div></div>`;
     miniWheel(document.getElementById("mwheel"), tt, pick && real !== tt ? real : null);
