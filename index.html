@@ -107,7 +107,7 @@ p{max-width:42rem;margin:0 0 14px}
 #mkbin{height:132px}
 .mkrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .mkrow .kb{flex:1 1 280px;min-width:0}
-svg.staff{flex:0 0 112px;width:112px;height:auto;color:var(--ink)}
+svg.staff{touch-action:none;cursor:ns-resize;flex:0 0 112px;width:112px;height:auto;color:var(--ink)}
 svg.staff.wide{flex-basis:131px;width:131px}
 @media (max-width:600px){svg.staff.wide{flex-basis:113px;width:113px}}
 @media (max-width:600px){svg.staff{order:2;flex-basis:96px;width:96px;margin:0 auto}}
@@ -603,6 +603,20 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
       o += `<g class="pk">${g}</g>`; }
     svg.innerHTML = o;
   }
+  // edycja na pieciolinii: polozenie palca -> pozycja diatoniczna -> dzwiek naturalny; przesuwanie = poltony
+  const DIA = [0, 2, 4, 5, 7, 9, 11];
+  const staffY = (svg, e) => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); return p.y; };
+  const yToMidi = y => { const d = Math.round((292 - y) / 9 + 23), o = Math.floor(d / 7); return Math.max(21, Math.min(108, 12 * (o + 2) + DIA[((d % 7) + 7) % 7])); };
+  const semis = (y0, y) => Math.round((y0 - y) / 9 * 12 / 7);
+  const clampM = m => Math.max(21, Math.min(108, m));
+  function staffEdit(svg, h) { // h: {down(m,e), move(m), up(moved)}
+    let y0 = null, m0 = null, last = null, moved = false;
+    svg.addEventListener("pointerdown", e => { if (e.button) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      y0 = staffY(svg, e); m0 = yToMidi(y0); last = m0; moved = false; const r = h.down(m0, e); if (r !== undefined) { m0 = r; last = r; } });
+    svg.addEventListener("pointermove", e => { if (y0 === null) return; const m = clampM(m0 + semis(y0, staffY(svg, e))); if (m !== last) { last = m; moved = true; h.move(m); } });
+    const end = e => { if (y0 === null) return; y0 = null; h.up(moved, e.type === "pointercancel"); };
+    svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  }
   const out = document.getElementById("tout"), tin = document.getElementById("tin");
   let lastCh = [], lastM = [];
   function calc(sound) {
@@ -681,6 +695,16 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     if (ch.includes(m)) ch = ch.filter(x => x !== m); else { ch.push(m); play([m]); }
     ch.sort((a, b2) => a - b2); tin.value = ch.map(nm).join(" "); calc(false);
   });
+  // pieciolinia kalkulatora: dotkniecie pustego miejsca dodaje dzwiek (naturalny), dotkniecie nuty ja chwyta;
+  // przesuwanie w gore/dol zmienia wysokosc o poltony; nuta chwycona i puszczona bez ruchu znika
+  { const cst = document.getElementById("cstaff"); let base = [], cur = null, grabbed = false;
+    const write = () => { const ch = [...new Set([...base, cur])].sort((a, b) => a - b); tin.value = ch.map(nm).join(" "); calc(false); };
+    staffEdit(cst, {
+      down(m) { let ch = []; try { ch = [...new Set(parse(tin.value))]; } catch (_) {}
+        const dm = dOf(m), hit = ch.find(x => dOf(x) === dm); grabbed = hit !== undefined; cur = grabbed ? hit : m;
+        base = ch.filter(x => x !== cur); write(); play([cur], true); return cur; },
+      move(m) { cur = m; write(); play([m], true); },
+      up(moved, cancel) { if (grabbed && !moved && !cancel) { tin.value = base.sort((a, b) => a - b).map(nm).join(" "); calc(false); } } }); }
   // wpisywanie: napiecie liczone na biezaco; niedokonczone nazwy (np. samo „C”) nie kasuja poprzedniego wyniku
   tin.addEventListener("input", () => { try { parse(tin.value); } catch (e) { return; } calc(false); });
   document.getElementById("tclear").addEventListener("click", () => { tin.value = ""; calc(false); });
@@ -793,6 +817,14 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   }
   const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; } if (m !== undefined) flashCtr(m, true, true); };
   dragField(document.getElementById("mc"), noteStep, showCtr, release);
+  // pieciolinia matrycy: krotkie przytrzymanie kasuje akord i ustawia srodek krzywej pod palcem;
+  // przesuwanie w gore/dol zmienia srodek o poltony; puszczenie zostawia nute
+  { const mst = document.getElementById("mstaff"); let tmr = null, on = false, pend = null;
+    const act = m => { on = true; setCentre(m, false); flashCtr(m, true, true); };
+    staffEdit(mst, {
+      down(m, e) { on = false; pend = m; clearTimeout(tmr); tmr = setTimeout(() => act(pend), e.pointerType === "mouse" ? 0 : 150); },
+      move(m) { pend = m; if (on) { setCentre(m, false); flashCtr(m, true, true); } },
+      up() { clearTimeout(tmr); if (on) release(); on = false; } }); }
   // granie po klawiaturze matrycy: mysz – wcisnij i przeciagnij; palec – przytrzymaj chwile i przesun
   // (szybkie przesuniecie palcem przewija klawiature). Przesuwanie tylko gra; stukniecie (lub wcisniecie bez
   // zjechania na inny klawisz) ustawia srodek krzywej.
