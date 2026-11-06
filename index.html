@@ -105,6 +105,7 @@ p{max-width:42rem;margin:0 0 14px}
 .kbin{position:relative;height:112px}
 /* pasek sigmy pod klawiatura matrycy: srodek ± σ; strzalki, gdy pas wychodzi poza widoczny fragment */
 #mkbin{height:132px}
+#mkbin .sstrip{position:absolute;left:0;right:0;top:112px;height:20px;touch-action:none;cursor:ew-resize}
 #mkbin .sbar{position:absolute;top:118px;height:9px;border-radius:5px;background:rgba(90,169,240,.42);border:1px solid #5aa9f0;box-sizing:border-box;pointer-events:none}
 #mkbin .sbar i{position:absolute;top:-3px;width:3px;height:13px;margin-left:-1.5px;background:#5aa9f0;border-radius:2px}
 #mkbin .sarr{position:absolute;top:113px;font:700 15px/18px var(--mono);color:#5aa9f0;pointer-events:none;padding:0 3px;background:var(--bg);border-radius:4px}
@@ -514,11 +515,12 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     bus.connect(hp); hp.connect(hs); hs.connect(rev); rev.connect(wet); wet.connect(actx.destination);
     return actx;
   }
-  function play(ms) {
+  // short: krotki dzwiek (1/4 dlugosci) przy wyborze srodka krzywej
+  function play(ms, short) {
     if (!ms || !ms.length) return;
     try { audio(); } catch (e) { return; }
     if (actx.state === "suspended") actx.resume();
-    const n = ms.length, now = actx.currentTime + 0.03, step = Math.min(0.12, 0.6 / n), g0 = 0.3 / Math.sqrt(n), tau = 0.9, len = 4.2;
+    const n = ms.length, now = actx.currentTime + 0.03, step = Math.min(0.12, 0.6 / n), g0 = 0.3 / Math.sqrt(n), tau = short ? 0.225 : 0.9, len = short ? 1.05 : 4.2;
     ms.forEach((m, i) => { const o = actx.createOscillator(), g = actx.createGain(), t0 = now + i * step;
       o.type = "triangle"; o.frequency.value = 440 * Math.pow(2, (m - 69) / 12);
       g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(g0, t0 + 0.006);
@@ -634,6 +636,16 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     const kbinE = document.getElementById("mkbin"), kbE = document.getElementById("mkb");
     let bar = kbinE.querySelector(".sbar"), la = kbinE.querySelector(".sarr.l"), ra = kbinE.querySelector(".sarr.r");
     if (!bar) { bar = document.createElement("div"); bar.className = "sbar"; bar.append(document.createElement("i"));
+      // pas pod klawiatura: przeciagniecie (lub stukniecie) ustawia σ = odleglosc od srodka w poltonach
+      const st = document.createElement("div"); st.className = "sstrip"; kbinE.append(st);
+      const setS = e => { if (!sig) return; const x = e.clientX - kbinE.getBoundingClientRect().left;
+        let best = null, bd = 1e9; kbinE.querySelectorAll("button").forEach(b => { const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x); if (d < bd) { bd = d; best = +b.dataset.m; } });
+        const ms = document.getElementById("ms"), v = Math.max(1, Math.min(48, Math.abs(best - sig[2])));
+        if (+ms.value !== v) { ms.value = v; ms.dispatchEvent(new Event("input")); } };
+      let sd = false;
+      st.addEventListener("pointerdown", e => { sd = true; try { st.setPointerCapture(e.pointerId); } catch (_) {} setS(e); e.preventDefault(); });
+      st.addEventListener("pointermove", e => { if (sd) setS(e); });
+      st.addEventListener("pointerup", () => sd = false); st.addEventListener("pointercancel", () => sd = false);
       la = document.createElement("span"); la.className = "sarr l"; la.textContent = "◀";
       ra = document.createElement("span"); ra.className = "sarr r"; ra.textContent = "▶"; kbinE.append(bar, la, ra); }
     if (!sig) { bar.hidden = la.hidden = ra.hidden = true; return; }
@@ -660,7 +672,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     if (mkb) mkb.set(ch, M);
     sig = [Math.max(21, c - s), Math.min(108, c + s), c]; sigBar();
     const byOct = {}; M.forEach(x => (byOct[Math.floor(x / 12) - 2] = byOct[Math.floor(x / 12) - 2] || []).push(x));
-    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · pas ${NT(c - s)}–${NT(c + s)}</div>
+    mout.innerHTML = `<div class="muted" style="font-size:.92rem;margin:10px 0 6px">Matryca ${tt}: ${M.length} dźwięków, fundament ${NT(108 - tt)} · zakres wyboru dźwięków (środek krzywej ±σ): ${NT(c - s)}–${NT(c + s)}</div>
       ${pick ? "" : '<p style="margin:0 0 6px">Kliknij „Losuj”, aby wybrać dźwięki z matrycy.</p>'}
       <p class="outm"${M.includes(c) ? ' style="visibility:hidden"' : ""}>Środek krzywej ${nm(c).padEnd(3, "\u00a0")} jest spoza matrycy ${String(tt).padStart(3, "\u00a0")}.</p>
       <details id="mlist"${mListOpen ? " open" : ""}><summary class="muted" style="font-size:.92rem">Lista dźwięków matrycy</summary><div style="display:grid;gap:4px;margin-top:8px">${Object.keys(byOct).sort((a, b) => a - b).map(o => `<div class="pcs"><span style="border:0;color:var(--muted);min-width:4.5em">oktawa ${o}</span>${byOct[o].map(x => `<span data-m="${x}" style="${ch.includes(x) ? "border-color:var(--gold);color:var(--gold)" : ""}">${nm(x)}</span>`).join("")}</div>`).join("")}</div></details>
@@ -713,7 +725,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
     if (held && held !== k) fadeKey(held); if (heldS && heldS !== ks) fadeKey(heldS); held = heldS = null;
     lit(k); lit(ks);
     if (hold) { held = k; heldS = ks; } else { fadeKey(k); fadeKey(ks); }
-    play([m]);
+    play([m], true);
     if (follow) { const x = k.offsetLeft + k.offsetWidth / 2 - mkbEl.clientWidth / 2; if (Math.abs(mkbEl.scrollLeft - x) > mkbEl.clientWidth / 3) mkbEl.scrollLeft = x; }
   }
   const showCtr = () => { let m; try { m = parse(document.getElementById("mc").value)[0]; } catch (_) { return; } if (m !== undefined) flashCtr(m, true, true); };
