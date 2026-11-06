@@ -657,7 +657,7 @@ footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6p
   function staffSvg(ch, c) {
     let o = "";
     for (const b of STAFF) for (let i = 0; i < 5; i++) { const y = yOf(b + 2 * i); o += `<line class="sl" x1="4" x2="226" y1="${y}" y2="${y}"/>`; }
-    const G = y => `<g transform="translate(34 ${y})"><path class="cl" d="M4,-2 C4,-12 -12,-12 -12,0 C-12,14 10,16 14,2 C18,-14 2,-28 -6,-40 C-14,-52 -10,-80 2,-76 C10,-73 6,-56 -2,-44 L4,28 C6,40 -8,44 -10,34"/><circle class="cld" cx="-7" cy="34" r="4.5"/></g>`;
+    const G = y => `<g transform="translate(34 ${y})"><path class="cl" d="M4,-2 C4,-12 -12,-12 -12,0 C-12,14 10,16 14,2 C17,-10 10,-22 3,-32 C-4,-42 4,-72 6,-76 C9,-82 -2,-82 -5,-70 C-8,-58 -6,-40 -3,-24 L4,28 C6,40 -8,44 -10,34"/><circle class="cld" cx="-7" cy="34" r="4.5"/></g>`;
     const F = y => `<g transform="translate(30 ${y})"><circle class="cld" cx="-6" cy="0" r="5.5"/><path class="cl" d="M-6,0 C-8,-14 4,-20 12,-16 C24,-10 22,10 8,22 C0,30 -8,34 -16,38"/><circle class="cld" cx="31" cy="-9" r="3.6"/><circle class="cld" cx="31" cy="9" r="3.6"/></g>`;
     o += G(yOf(39)) + G(yOf(25)) + F(yOf(17)) + F(yOf(3));
     const note = (m, x, cls, col) => { const d = dOf(m), y = yOf(d), a = STEP[((m % 12) + 12) % 12][1];
