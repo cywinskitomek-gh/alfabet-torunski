@@ -2,219 +2,24 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>System Alfabetu Toruńskiego – szczegóły</title>
-<meta name="description" content="Szczegółowy opis systemu harmonicznego cyklu Alfabet Toruński: łańcuch idei, liczenie tension, droga odwrotna i tabela 22 liter, z nazwami funkcji OpenMusic.">
-<link rel="icon" href="herb-torunia.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
-<style>
-/* Uklad: ciemna scena jak w filmach; litery palety jako glowny motyw, pod nimi miejsca, metoda i stypendium */
-:root{
-  --bg:#121317; --bg2:#1a1c22; --ink:#ece7dc; --muted:#9c9890; --line:#2a2d35; --gold:#e9cf6a;
-  --display:"Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  --body:"IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
-  color-scheme:dark;
-}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
-  --bg:#f6f4ef; --bg2:#ece9e1; --ink:#1b1c20; --muted:#5f5c55; --line:#d9d5cb; --gold:#8a6d12; color-scheme:light}}
-:root[data-theme="light"]{--bg:#f6f4ef; --bg2:#ece9e1; --ink:#1b1c20; --muted:#5f5c55; --line:#d9d5cb; --gold:#8a6d12; color-scheme:light}
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
-  padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1040px;margin:0 auto}
-a{color:var(--ink);text-underline-offset:3px}
-a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-header.hero{padding-block:clamp(40px,8vw,96px) 28px}
-.kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
-h1{font-family:var(--display);font-weight:700;font-size:clamp(2.6rem,8vw,5.4rem);line-height:.98;margin:0;letter-spacing:-.02em;text-wrap:balance}
-.lede{max-width:40rem;font-size:1.02rem;color:var(--ink);margin:22px 0 0}
-section{padding-block:56px;border-top:1px solid var(--line)}
-h2{font-family:var(--display);font-weight:500;font-size:clamp(1.6rem,3.4vw,2.2rem);margin:0 0 20px;letter-spacing:-.01em}
-p{max-width:42rem;margin:0 0 14px}
-.muted{color:var(--muted)}
-.places{list-style:none;margin:0;padding:0;columns:2 300px;column-gap:40px}
-.places li{break-inside:avoid;display:grid;grid-template-columns:2.2em 1fr;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line)}
-.places b{font-family:var(--display);font-size:1.3rem;font-weight:700}
-.places .soon{color:var(--muted);font-style:italic}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-@media (max-width:760px){.cols{grid-template-columns:1fr}}
-.wheel{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
-.facts{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
-.facts li{font-family:var(--mono);font-size:.86rem;color:var(--muted)}
-.facts li span{color:var(--ink)}
-.btn{display:inline-block;font-weight:500;padding:11px 18px;border:1px solid var(--line);border-radius:8px;text-decoration:none;background:var(--bg2)}
-.links{display:flex;flex-wrap:wrap;gap:10px}
-.btn:hover{border-color:var(--gold)}
-.video{position:relative;width:100%;max-width:860px;aspect-ratio:16/9;margin:8px 0 22px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
-.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.sys{align-items:start;margin-top:10px}
-.sys .wheel{max-width:560px}
-.sys .card{grid-template-columns:1fr}
-.sys .card .big{text-align:center;min-width:0;margin-bottom:6px}
-.card dd.top{align-self:center;margin-bottom:6px}
-#swheel .lt{cursor:pointer;outline:none}
-#swheel .lt:focus-visible circle{stroke:var(--gold);stroke-width:3}
-#swheel text{font-family:var(--display)}
-.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px}
-@media (max-width:620px){.card{grid-template-columns:1fr}}
-.card .big{font-family:var(--display);font-weight:700;font-size:6rem;line-height:.9;min-width:1.1em;text-align:center}
-.card dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0}
-.card dt{color:var(--muted);font-size:.92rem}
-.card dd{margin:0}
-.pair{display:flex;gap:8px}
-.pair i{display:block;flex:1;height:26px;border-radius:4px}
-.pcs{display:flex;flex-wrap:wrap;gap:4px}
-.pcs span{font-family:var(--mono);font-size:.8rem;padding:1px 6px;border:1px solid var(--line);border-radius:4px}
-.pcs span.new{border-color:var(--ink)}
-.chain{list-style:none;counter-reset:s;margin:30px 0 0;padding:0;display:grid;gap:0}
-.chain li{counter-increment:s;display:grid;grid-template-columns:3rem minmax(0,1fr);gap:4px 14px;padding:16px 0;border-top:1px solid var(--line)}
-.chain li::before{content:counter(s);font-family:var(--display);font-weight:700;font-size:1.6rem;line-height:1.1;color:var(--gold)}
-.chain h3{font-family:var(--display);font-weight:500;font-size:1.2rem;margin:0 0 4px}
-.chain p{margin:0;font-size:1rem}
-.chain .num{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin-top:6px}
-.steps{margin:6px 0 18px;padding-left:1.3em;max-width:42rem}
-.steps li{margin:0 0 8px}
-.calc{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:26px;display:grid;gap:14px}
-.calc h3{font-family:var(--display);font-weight:500;font-size:1.3rem;margin:0}
-.calc form{display:flex;flex-wrap:wrap;gap:10px}
-.calc input[type=number]{font:1rem var(--mono)}
-.field{display:flex;flex-direction:column;gap:5px;min-width:0}
-.field label{font-size:.88rem;color:var(--ink);font-weight:500}
-.calc form{align-items:flex-end}
-.play{font:500 .9rem var(--body);padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer;margin-left:8px}
-.play:hover{border-color:var(--gold)}
-.calc input{flex:1 1 260px;min-width:0;font:1rem var(--mono);padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-.calc input:focus-visible,.calc button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.calc button{font:500 1rem var(--body);padding:10px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}
-.calc button:hover{border-color:var(--gold)}
-.presets{display:flex;flex-wrap:wrap;gap:6px}
-.presets button{font:.82rem var(--mono);padding:4px 10px}
-.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:baseline}
-.res .t{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1;color:var(--gold)}
-.res table{border-collapse:collapse;font-size:.92rem;font-variant-numeric:tabular-nums}
-.res td,.res th{padding:4px 12px 4px 0;text-align:left;border-bottom:1px solid var(--line)}
-.res th{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:400}
-.err{color:#e8806e}
-.notation{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:6px;padding:12px 16px;margin:4px 0 22px;font-size:.95rem;max-width:42rem}
-.notation p{margin:0 0 6px}.notation p:last-child{margin:0}
-details{margin-top:30px}
-summary{cursor:pointer;font-weight:500}
-.tbl{overflow-x:auto;margin-top:14px}
-.tbl table{border-collapse:collapse;width:100%;min-width:620px;font-size:.92rem;font-variant-numeric:tabular-nums}
-.tbl th{text-align:left;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400;padding:6px 8px;border-bottom:1px solid var(--line)}
-.tbl td{padding:6px 8px;border-bottom:1px solid var(--line)}
-.tbl td b{font-family:var(--display);font-size:1.15rem}
-footer{border-top:1px solid var(--line);padding-block:40px 56px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-footer img{width:72px;height:auto;flex:none}
-footer .grant{font-size:1rem;max-width:34rem;margin:0}
-footer .who{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:6px 0 0}
-.nt{font-family:var(--mono);font-size:.9em;white-space:nowrap}
-</style>
-<style>
-.back{font-family:var(--mono);font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-.layers{display:grid;gap:14px;margin-top:10px}
-.layer{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start;padding-top:16px;border-top:1px solid var(--line)}
-@media (max-width:700px){.layer{grid-template-columns:1fr;gap:8px}}
-.layer>h3{font-family:var(--display);font-weight:500;font-size:1.2rem;margin:0}
-.layer>h3 small{display:block;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:4px;font-weight:400}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.c{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
-.c b{display:block;font-weight:500;margin-bottom:4px}
-.c p{font-size:.92rem;margin:0}
-.c h3{font-family:var(--display);font-weight:500;font-size:1.15rem;margin:0 0 6px}
-.c ul{margin:0;padding-left:1.1em;font-size:.92rem;display:grid;gap:6px}
-.c .fn{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 10px}
-.c .fn span,.c code{font-family:var(--mono);font-size:.8rem;color:var(--gold)}
-.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-@media (max-width:800px){.cols2{grid-template-columns:1fr}}
-section .lead{color:var(--muted);margin-bottom:14px}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alfabet Toruński – system – strona przeniesiona</title>
+<link rel="canonical" href="https://tomaszcywinski.pl/alfabet/system.html">
+<meta http-equiv="refresh" content="0; url=https://tomaszcywinski.pl/alfabet/system.html">
+<meta name="robots" content="noindex, follow">
+<style>html{background:#0d0f14;color:#ddd7ca;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box}main{max-width:34em}h1{font:400 1.5rem/1.3 "Courier New",ui-monospace,monospace;margin:0 0 .6em}a{color:#c9a24a}p{margin:0 0 .8em;color:#9c9a92}</style>
+<script>
+/* stary adres na GitHub Pages: przejscie pod nowy adres z zachowaniem kotwicy (#...) */
+
+location.replace("https://tomaszcywinski.pl/alfabet/system.html" + location.search + location.hash);
+</script>
 </head>
 <body>
-<div class="wrap">
-
-<header class="hero" style="padding-bottom:10px">
-  <p class="kicker"><a class="back" href="index.html">← Alfabet Toruński</a></p>
-  <h1>System – szczegóły</h1>
-  <p class="lede">Dla tych, którzy chcą wejść głębiej: od akustyki do filmu, z nazwami funkcji z biblioteki OpenMusic <a href="https://github.com/cywinskitomek-gh/om-cywin">om-cywin</a> (Common Lisp), które liczą każdy krok. Kod biblioteki jest otwarty: GitHub, licencja GPL v3.</p>
-</header>
-
-<section style="border-top:0;padding-top:20px">
-  <div class="notation" role="note">
-    <p><b>Zapis wysokości dźwięków na tej stronie: <span class="nt">C3</span> = środkowe C = MIDI 60 = 6000 midicentów</b> (oktawa razkreślna to <span class="nt">C3–B3</span>; fortepian: <span class="nt">A-1–C7</span>, MIDI 21–108). Tak samo numerują OpenMusic, Cubase i Nuendo, Pro Tools, Ableton Live, Logic, Studio One i instrumenty Yamahy. W innych konwencjach to samo C nazywa się inaczej: <span class="nt">C4</span> w Reaperze i w literaturze naukowej, <span class="nt">C5</span> w FL Studio. Tutaj zawsze obowiązuje <span class="nt">C3</span>.</p>
-    <p>Nazwy dźwięków anglosaskie: <b>B</b> to polskie h, <b>Bb</b> to polskie b; krzyżyk to #, bemol to b (C# = cis, Eb = es, Ab = as).</p>
-  </div>
-</section>
-
-<section id="lancuch">
-  <h2>Łańcuch idei</h2>
-  <p class="lead">Od góry do dołu: każda warstwa bierze wynik poprzedniej. Pod opisami nazwy funkcji, które to liczą.</p>
-  <div class="layers"><div class="layer"><h3>Akustyka<small>podstawa</small></h3><div class="cards"><div class="c"><b>Kwinta o 2 centy</b><p>Kwinta równomierna jest o 1,955 centa węższa od czystej: to komat pitagorejski (12 czystych kwint = 8423,46 ct wobec 7 oktaw = 8400 ct, różnica 23,46 ct) rozłożony na 12 kwint. Czysto współbrzmią więc tylko oktawy (0 ct), a duodecymy mają odchylenie ok. 2 ct. Próg toler 2 przepuszcza właśnie te dwa interwały; tercja (13,7 ct) i septyma naturalna (31 ct) odpadają. Oktawy nie wnoszą tension; każda duodecyma dokłada ok. 2 ct odstrojenia, a im więcej duodecym łączy dźwięki, tym wyższe tension. Tension dwudźwięku zależy od liczby kwint między jego dźwiękami (od <span class="nt">C3</span>): oktawa 48, kwinta 60, kwarta 67, sekunda w. 84, septyma m. 86, seksta w. 96, tercja m. 105, tercja w. 120, seksta m. 124, septyma w. 132, sekunda m. 143, tryton 156. To pitagorejska skala konsonansu (tercja mała, 3 kwinty, czystsza od wielkiej, 4 kwinty).</p><div class="fn"><span>toler 2</span><span>n-harm 3</span></div></div><div class="c"><b>Pitagorejski w równomiernym</b><p>Zostają liczby pierwsze 2 i 3, czyli odległości 12a + 19b półtonów. Strój równomierny to zamknięty łańcuch kwint (pitagorejski z komatem rozłożonym na 12 kwint), więc przylega do pitagorejskiego: kwinty i duodecymy odbiegają o niespełna 2 ct. Didymejski (5-limit) dodaje czyste tercje, od których równomierny odbiega o 13,7 ct (wielka) i 15,6 ct (mała); komat syntoniczny 81:80 (21,5 ct) nie jest w nim rozłożony. Tercje naturalne zostają jako osobny system (większe n-harm i toler).</p></div></div></div><div class="layer"><h3>Model tension<small>harmonia</small></h3><div class="cards"><div class="c"><b>Wirtualny fundament F</b><p>Najwyższy dźwięk ≤ najniższemu składnikowi, od którego wszystkie składniki leżą w odległościach 12a + 19b. Kwinta <span class="nt">C3–G3</span> → F = <span class="nt">C2</span>. Szczegóły w sekcji „Jak liczone jest tension” niżej, kalkulator na stronie głównej.</p><div class="fn"><span>set-matrix-lmidic</span><span>lmidic-to-tension</span></div></div><div class="c"><b>tension = 108 − F</b><p>Kwinta <span class="nt">C3–G3</span> ma tension 60, pojedyncza nuta 108 − MIDI. Matryca fortepianowa 2100–10800 zawsze jest układem odniesienia, maksimum 285 (smyczki 267).</p><div class="fn"><span>spiral-matrix</span><span>tension-to-lmidic</span><span>lmidic-to-all-tensions</span></div></div><div class="c"><b>Kamienie milowe oktawy</b><p>W <span class="nt">C3–B3</span> co 19 tension wchodzi nowy dźwięk, w kolejności kwint w dół: B 37, E 56 … G 113 (pierwsza pentatonika) … Gb 246 (klaster 12 dźwięków).</p><div class="fn"><span>tension-octave-landmarks</span><span>tension-key-sets</span></div></div></div></div><div class="layer"><h3>Koło alfabetu<small>geometria</small></h3><div class="cards"><div class="c"><b>Zakres 113–244</b><p>Od pentatoniki do tuż przed klastrem: 132 punkty. 246 zostaje poza kołem, bo jest punktem matrycy, nie koła liter.</p><div class="fn"><span>tension-hue</span><span>*spiral-shift* = 0</span></div></div><div class="c"><b>22 litery co 6 tension</b><p>A = 113, B = 119 … Z = 239. Bez Q, V, X, Y; litery z ogonkami biorą wartości litery podstawowej.</p><div class="fn"><span>letter-tension-poles</span><span>spiral-letters-table</span><span>*spiral-letters*</span></div></div><div class="c"><b>Igła kompasu</b><p>Biegun 2 leży 66 tension dalej, czyli dokładnie na grocie litery naprzeciw (k + 11). Każdy punkt koła jest grotem jednej litery i biegunem 2 drugiej.</p><div class="fn"><span>tension-&gt;letter</span><span>spiral-nearest-pole</span></div></div></div></div><div class="layer"><h3>Kolor<small>obraz</small></h3><div class="cards"><div class="c"><b>Paleta liter</b><p>Barwa = 361 − k·360/22 − 360/44; A = 352,8°, dalej barwa maleje. Na kole tension rośnie zgodnie z ruchem wskazówek, barwa maleje.</p><div class="fn"><span>spiral-letter-hue</span><span>tension-hue</span><span>palette.ts (Remotion)</span></div></div><div class="c"><b>Dwa bieguny barwy</b><p>Kolor litery i kolor przeciwny (+180°), pomysł z analiz kolorów Blade Runnera. +180° barwy = litera k + 11, czyli ta sama para co bieguny tension.</p></div><div class="c"><b>LUT-y HLG</b><p>22 tablice .cube 65³, Rec.2020 HLG: nasycenie bieguna 1 ×1,40, bieguna 2 ×1,25, reszty ×0,9. Z proporcji tych podbić wynika waga bieguna 2 = 0,7.</p><div class="fn"><span>make-alfabet-luts</span><span>alfabet-grade</span><span>make-color-lut</span></div></div></div></div><div class="layer"><h3>Muzyka<small>kompozycja</small></h3><div class="cards"><div class="c"><b>Akordy wokół biegunów</b><p>Tension każdego akordu losowane wokół bieguna (równomiernie albo krzywą Gaussa, offset-sigma), dźwięki wybierane z matrycy w paśmie, bez przenoszenia o oktawy.</p><div class="fn"><span>pick-pole-tension</span><span>gauss-pick-pitches</span><span>pole-chord</span><span>pole-chord-seq</span></div></div><div class="c"><b>Instrumentacja i DAW</b><p>Grupy instrumentów dostają obcięte podzbiory matrycy, tension nominalne zostaje. Dalej MIDI → Cubase.</p><div class="fn"><span>string-orch</span><span>set_mtrx_instr</span><span>tie-chseq-notes</span></div></div><div class="c"><b>Odsłuch w OM</b><p>Synteza sinusów z alikwotami, z zapisem WAV do renderu z dźwiękiem.</p><div class="fn"><span>chseq-to-sound</span></div></div></div></div><div class="layer"><h3>Analiza<small>dźwięk → litera</small></h3><div class="cards"><div class="c"><b>Dźwięk miejsca → tension</b><p>Goertzel po okienkach, akordy, tension z matrycy. Grzmot daje ok. 282, prawie klaster, i to jest poprawny wynik.</p><div class="fn"><span>goertzel-sonogram</span><span>sound-&gt;chord-seq</span><span>sound-&gt;tensions</span></div></div><div class="c"><b>Tension → litera</b><p>Przeniesienie do 113–244 mod 132, najbliższy grot, przesunięcie od −3 do +2. Np. 282 → G +1.</p><div class="fn"><span>tension-&gt;letter</span><span>chseq-&gt;tension-text</span><span>tension-text-&gt;list</span></div></div></div></div><div class="layer"><h3>Film<small>publikacja</small></h3><div class="cards"><div class="c"><b>Litera z nazwy miejsca</b><p>Litera wynika z nazwy własnej, nie z rodzaju obiektu: Ratusz Staromiejski → S, Ratusz Nowomiejski → N, Łazienna → Ł (kolory L).</p></div><div class="c"><b>Koło tension, Widmo</b><p>Artefakty z renderem 4K, ffmpeg ProRes SDR albo HLG przez LUT sdr709-to-hlg2020, montaż w Final Cut.</p><div class="fn"><span>chseq-&gt;tension-text</span><span>lut-wheel</span><span>lut-radar</span><span>tension-spiral-&gt;svg</span></div></div><div class="c"><b>Intro, outro, Shorty</b><p>Remotion w palecie litery; 22 filmy ×10 Shortów do 31.12.2026; zapis o stypendium i herb.</p></div></div></div></div>
-</section>
-
-<section id="tension">
-    <h2>Jak liczone jest tension</h2>
-    <div class="cols2">
-      <div class="c"><h3>Matryca (set-matrix-lmidic)</h3><ul>
-        <li><code>harmonic-ser 0 n-harm</code> daje harmoniczne 1…n w midicentach: 0, 1200, 1901,955.</li>
-        <li>Zostają te, które od półtonu odbiegają najwyżej o <code>toler</code> (2 ct): oktawa (0 ct) i duodecyma (1,955 ct). Po zaokrągleniu i usunięciu powtórzeń oktawowych wzorzec kroków to (12 7).</li>
-        <li><code>make-chords-list</code> od każdego dźwięku szkieletu dokłada +12 i +19, do 500 półtonów: szkielet = wszystkie odległości 12a + 19b. Od 198 półtonów jest pełny (197 to liczba Frobeniusa dla 12 i 19).</li>
-        <li>Pętla od <code>range-max</code> (108) w dół: szkielet zaczepiony w i, obcięty do 21–108. Kończy się, gdy 13 najniższych dźwięków to 21–33, czyli przy i = −177. Po odwróceniu indeks matrycy = tension = 108 − i, od 0 do 285.</li></ul></div>
-      <div class="c"><h3>Tension akordu (lmidic-to-tension)</h3><ul>
-        <li>Pierwszy (najniższy) indeks matrycy, której akord jest podzbiorem (<code>subsetp</code>). <code>llmidic-to-tensions</code> robi to samo dla listy akordów.</li>
-        <li>Równoważnie: F = najwyższy dźwięk ≤ najniższemu składnikowi, od którego każdy składnik leży w odległości 12a + 19b; tension = <code>range-max</code> − F.</li>
-        <li>Wynik NIL: dźwięk poza <code>range</code>, mikrotony albo liczby zmiennoprzecinkowe (<code>subsetp</code> bez <code>:test #'=</code> porównuje przez <code>eql</code>, więc 6000.0 ≠ 6000).</li>
-        <li>Przykłady: <span class="nt">D3</span> 46 · <span class="nt">C3–C4</span> 48 · <span class="nt">C3–G3</span> 60 · <span class="nt">C3</span> <span class="nt">Eb3</span> <span class="nt">G3</span> 117 · <span class="nt">C3</span> <span class="nt">E3</span> <span class="nt">G3</span> 120 · <span class="nt">C3–C#3</span> 143 · skala C-dur 151 · <span class="nt">G7</span> 163.</li></ul></div>
-    </div>
-    <p style="margin-top:14px"><a href="index.html#napiecie">Kalkulator tension i demonstracja matrycy są na stronie głównej →</a></p>
-  </section>
-
-<section id="odwrotnie">
-    <h2>Od tension do współbrzmienia</h2>
-    <p class="lead" style="margin-bottom:14px">Droga odwrotna: znane jest tension, szukane są dźwięki. Punktem wyjścia jest matryca tego tension, a z niej wybiera się podzbiór: deterministycznie albo losowo.</p>
-    <div class="cols2">
-      <div class="c"><h3>Matryca tension</h3><ul>
-        <li><code>tension-to-lmidic</code>: <code>(copy-list (nth tension (spiral-matrix toler n-harm range)))</code>, czyli wszystkie dźwięki zakresu w odległościach 12a + 19b od F = 108 − tension. <code>tensions-to-llmidic</code> robi to samo dla listy tension.</li>
-        <li><code>lmidic-to-more-lmidic</code>: akord → pełna matryca jego (najniższego) tension, czyli dopełnienie akordu do matrycy.</li>
-        <li>Matryca działa jak pole harmoniczne (jak tonacja albo funkcja w muzyce tonalnej). Wybrane dźwięki niosą jej tension, także gdy wycinek policzony osobno dałby niższą liczbę: pole dopełniają inne instrumenty i czas (pasaże, szybkie przebiegi), tak jak zharmonizowana melodia nie musi zawierać wszystkich składników akordu. Liczba tension przypisana do akordu to tension pola, z którego pochodzi.</li></ul></div>
-      <div class="c"><h3>Wybór deterministyczny</h3><ul>
-        <li>Cała matryca, obcięta do zakresu grupy instrumentów (tension nominalne zostaje).</li>
-        <li><code>tension-key-sets</code>: dla każdej niższej matrycy i &lt; t maska dźwięków akordu, których w niej nie ma; zestaw musi trafić każdą maskę (inaczej zmieściłby się w i). Maski nadmiarowe są usuwane, a potem szukane są najmniejsze zestawy trafiające wszystkie. Wynik: wszystkie najmniejsze zestawy o dokładnie tym tension, NIL gdy grupa go nie osiąga.</li>
-        <li><code>tension-key-sets+</code>: dodatkowo <code>required</code>, <code>forbidden</code>, <code>extra</code> (zestawy większe o 1, 2 …), limit 5000 wyników.</li>
-        <li><code>filter-key-sets</code> (zakres, rozpiętość, największy skok głosu od <code>prev</code>, głosy bez krzyżowania) i <code>rank-key-sets</code> (<code>voice-leading</code>, <code>span</code>, <code>center</code>): pierwszy z listy = wybór deterministyczny.</li>
-        <li>Przykłady w zakresie 5500–9300: 60 → 6 zestawów po 2 (<span class="nt">C3</span> <span class="nt">G3</span>, <span class="nt">C3</span> <span class="nt">D5</span>, <span class="nt">G3</span> <span class="nt">C4</span>, <span class="nt">G3</span> <span class="nt">C5</span>, <span class="nt">C4</span> <span class="nt">D5</span>, <span class="nt">C5</span> <span class="nt">D5</span>); 113 → 8 zestawów po 2 (m.in. <span class="nt">G2</span> <span class="nt">B3</span>, <span class="nt">G3</span> <span class="nt">B3</span>, <span class="nt">B3</span> <span class="nt">G4</span>); 215 → jeden zestaw 4 dźwięków: <span class="nt">G2</span> <span class="nt">Bb2</span> <span class="nt">C#3</span> <span class="nt">E3</span>.</li></ul></div>
-      <div class="c"><h3>Losowo w rejestrze</h3><ul>
-        <li><code>gauss-pick-pitches</code>: n różnych dźwięków bez powtórzeń. Wagi <code>:normal</code> (krzywa Gaussa wokół <code>center</code> o odchyleniu <code>sigma</code>), <code>:pascal</code> (wiersz trójkąta Pascala) albo własna lista.</li>
-        <li><code>band</code>: zostają tylko dźwięki w pasie center ± band·sigma, bez przenoszenia o oktawy (to zmieniłoby tension); pusty pas → jeden dźwięk najbliższy center. Akord może więc mieć mniej niż n dźwięków.</li>
-        <li>Wagi Gaussa liczone względem najbliższego pozostałego dźwięku (ma wagę 1), więc przy małej sigma wybór jest praktycznie deterministyczny: dźwięki najbliższe center.</li>
-        <li>Ogólne ruletki: <code>choice-weights</code> (wybór z wagami) i <code>choice-gaussian-weights</code> (wagi z trójkąta Pascala).</li></ul></div>
-      <div class="c"><h3>Losowo w samym tension</h3><ul>
-        <li><code>pick-pole-tension</code>: biegun z wagami 1 i 0,7, potem tension w oknie biegun ± <code>width</code> (domyślnie 3). <code>offset</code>: nil/<code>:uniform</code> równomiernie; <code>:gauss</code> krzywa Gaussa wokół bieguna (sigma = offset-sigma · width, przycięta do okna); liczba −1…1 = położenie w oknie wprost (deterministycznie; <code>offset-sigma 0</code> też daje sam biegun).</li>
-        <li><code>pole-chord</code>: jeden akord litery = <code>letter-tension-poles</code> → <code>pick-pole-tension</code> → matryca → <code>gauss-pick-pitches</code>.</li>
-        <li><code>pole-chord-seq</code>: ciąg akordów; n, center, sigma, waga bieguna, width, offset, offset-sigma i vel jako liczba, lista albo BPF próbkowany w czasie.</li>
-        <li>Łatki <code>more_lmidic</code> i <code>more-midic</code>: akordy z analizy (SPEAR, SDIF) → tension → matryce. W <code>more-midic</code> każdy akord ma wszystkie swoje tensions (<code>lmidic-to-all-tensions</code>), a <code>find-closest2</code> wybiera to najbliższe przebiegowi z BPF.</li></ul></div>
-    </div>
-    <p style="margin-top:22px"><a href="https://github.com/cywinskitomek-gh/om-cywin">Kod wszystkich funkcji: biblioteka om-cywin na GitHubie →</a></p>
-  </section>
-
-<section id="litery">
-  <h2>22 litery</h2>
-  <p class="lead">Grot i biegun 2 to wartości tension. Dźwięki <span class="nt">C3–B3</span>: klasy wysokości w matrycy tension grotu, w oktawie razkreślnej.</p>
-  <div class="tbl"><table><thead><tr><th>Litera</th><th>Barwa</th><th>Naprzeciw</th><th>Grot (tension)</th><th>Biegun 2 (tension)</th><th>Dźwięki <span class="nt">C3–B3</span></th><th>Miejsca</th></tr></thead><tbody><tr><td><b style="color:rgb(209,59,77)">A</b></td><td>352.8°</td><td style="color:rgb(59,209,191)">L</td><td>113</td><td>179</td><td>5 · pentatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">D E G A B</div></td><td>Arsenał, Dwór Artusa</td></tr><tr><td><b style="color:rgb(209,59,118)">B</b></td><td>336.5°</td><td style="color:rgb(59,209,150)">M</td><td>119</td><td>185</td><td>5 · pentatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# Eb F Ab Bb</div></td><td>Ulica Bydgoska</td></tr><tr><td><b style="color:rgb(209,59,159)">C</b></td><td>320.1°</td><td style="color:rgb(59,209,109)">N</td><td>125</td><td>191</td><td>5 · pentatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">D E G A B</div></td><td>Łuk Cezara</td></tr><tr><td><b style="color:rgb(209,59,200)">D</b></td><td>303.7°</td><td style="color:rgb(59,209,68)">O</td><td>131</td><td>197</td><td>5 · pentatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# Eb F Ab Bb</div></td><td>Ruiny Zamku Dybów</td></tr><tr><td><b style="color:rgb(177,59,209)">E</b></td><td>287.4°</td><td style="color:rgb(90,209,59)">P</td><td>137</td><td>203</td><td>6<div class="muted" style="font-family:var(--mono);font-size:.78rem">D E F# G A B</div></td><td>Dom Eskenów</td></tr><tr><td><b style="color:rgb(136,59,209)">F</b></td><td>271.0°</td><td style="color:rgb(131,209,59)">R</td><td>143</td><td>209</td><td>6<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# Eb F Ab Bb</div></td><td>Pomnik Flisaka</td></tr><tr><td><b style="color:rgb(95,59,209)">G</b></td><td>254.6°</td><td style="color:rgb(172,209,59)">S</td><td>149</td><td>215</td><td>6<div class="muted" style="font-family:var(--mono);font-size:.78rem">D E F# G A B</div></td><td>Kamienica pod Gwiazdą</td></tr><tr><td><b style="color:rgb(59,63,209)">H</b></td><td>238.3°</td><td style="color:rgb(209,205,59)">T</td><td>155</td><td>221</td><td>7 · diatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# Eb F G Ab Bb</div></td><td><span class=muted>w przygotowaniu</span></td></tr><tr><td><b style="color:rgb(59,104,209)">I</b></td><td>221.9°</td><td style="color:rgb(209,164,59)">U</td><td>161</td><td>227</td><td>7 · diatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D E F# G A B</div></td><td><span class=muted>w przygotowaniu</span></td></tr><tr><td><b style="color:rgb(59,145,209)">J</b></td><td>205.5°</td><td style="color:rgb(209,123,59)">W</td><td>167</td><td>233</td><td>7 · diatonika<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# Eb F G Ab Bb</div></td><td>Katedra św. św. Janów</td></tr><tr><td><b style="color:rgb(59,186,209)">K</b></td><td>189.2°</td><td style="color:rgb(209,82,59)">Z</td><td>173</td><td>239</td><td>8<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D E F# G Ab A B</div></td><td>Pomnik Mikołaja Kopernika</td></tr><tr><td><b style="color:rgb(59,209,191)">L / Ł</b></td><td>172.8°</td><td style="color:rgb(209,59,77)">A</td><td>179</td><td>113</td><td>8<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# D Eb F G Ab Bb</div></td><td>Ulica Łazienna, Pomnik Samuela Bogumiła Lindego</td></tr><tr><td><b style="color:rgb(59,209,150)">M</b></td><td>156.5°</td><td style="color:rgb(209,59,118)">B</td><td>185</td><td>119</td><td>8<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D E F# G Ab A B</div></td><td>Książnica Miejska</td></tr><tr><td><b style="color:rgb(59,209,109)">N</b></td><td>140.1°</td><td style="color:rgb(209,59,159)">C</td><td>191</td><td>125</td><td>9<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# D Eb F G Ab A Bb</div></td><td>Ratusz Nowomiejski</td></tr><tr><td><b style="color:rgb(59,209,68)">O</b></td><td>123.7°</td><td style="color:rgb(209,59,200)">D</td><td>197</td><td>131</td><td>9<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D Eb E F# G Ab A B</div></td><td>Muzeum Okręgowe</td></tr><tr><td><b style="color:rgb(90,209,59)">P</b></td><td>107.4°</td><td style="color:rgb(177,59,209)">E</td><td>203</td><td>137</td><td>9<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# D Eb F G Ab A Bb</div></td><td>Most Pauliński</td></tr><tr><td><b style="color:rgb(131,209,59)">R</b></td><td>91.0°</td><td style="color:rgb(136,59,209)">F</td><td>209</td><td>143</td><td>10<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D Eb E F# G Ab A Bb B</div></td><td><span class=muted>w przygotowaniu</span></td></tr><tr><td><b style="color:rgb(172,209,59)">S</b></td><td>74.6°</td><td style="color:rgb(95,59,209)">G</td><td>215</td><td>149</td><td>10<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# D Eb E F G Ab A Bb</div></td><td>Ratusz Staromiejski, Ulica Szeroka, Rynek Staromiejski, Fosa Staromiejska</td></tr><tr><td><b style="color:rgb(209,205,59)">T</b></td><td>58.3°</td><td style="color:rgb(59,63,209)">H</td><td>221</td><td>155</td><td>10<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D Eb E F# G Ab A Bb B</div></td><td>Muzeum Twierdzy Toruń</td></tr><tr><td><b style="color:rgb(209,164,59)">U</b></td><td>41.9°</td><td style="color:rgb(59,104,209)">I</td><td>227</td><td>161</td><td>11<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# D Eb E F G Ab A Bb B</div></td><td>Muzeum Uniwersyteckie</td></tr><tr><td><b style="color:rgb(209,123,59)">W</b></td><td>25.5°</td><td style="color:rgb(59,145,209)">J</td><td>233</td><td>167</td><td>11<div class="muted" style="font-family:var(--mono);font-size:.78rem">C# D Eb E F F# G Ab A Bb B</div></td><td>Centrum Sztuki Współczesnej</td></tr><tr><td><b style="color:rgb(209,82,59)">Z / Ż</b></td><td>9.2°</td><td style="color:rgb(59,186,209)">K</td><td>239</td><td>173</td><td>11<div class="muted" style="font-family:var(--mono);font-size:.78rem">C C# D Eb E F G Ab A Bb B</div></td><td>Brama Żeglarska</td></tr></tbody></table></div>
-</section>
-
-<footer>
-  <img src="herb-torunia.svg" alt="Herb Miasta Torunia">
-  <div>
-    <p class="grant">Zrealizowano w ramach stypendium Miasta Torunia w dziedzinie kultury</p>
-    <p class="who">Tomasz Cywiński – kompozytor, aranżer, orkiestrator · Toruń</p>
-  </div>
-</footer>
-
-</div>
+<main>
+<h1>Alfabet Toruński – system</h1>
+<p>Opis systemu ma nowy adres:</p>
+<p><a href="https://tomaszcywinski.pl/alfabet/system.html">tomaszcywinski.pl/alfabet/system.html</a></p>
+<p>Za chwilę nastąpi przekierowanie. · This page has moved; you are being redirected.</p>
+</main>
 </body>
 </html>

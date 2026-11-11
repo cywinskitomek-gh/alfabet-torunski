@@ -1,3 +1,5 @@
+**Strona przeniesiona / moved:** https://tomaszcywinski.pl/alfabet/ (ten adres na GitHub Pages tylko przekierowuje; poprzednia wersja jest w historii repozytorium).
+
 # Alfabet Toruński
 
 Strona cyklu „Alfabet Toruński” – 22 krótkich utworów audiowizualnych Tomasza Cywińskiego o miejscach Torunia,
